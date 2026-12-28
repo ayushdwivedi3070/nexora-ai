@@ -1,0 +1,378 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  DollarSign,
+  Info,
+  Package,
+  Percent,
+  ShoppingBag,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+import { api } from "../services/api";
+import type { AnalyticsDashboardOut, ComputedMetricOut, HealthResponse } from "../types/platform";
+import { Badge, Button, Card, EmptyState, ErrorState, Skeleton } from "../components/ui/Primitives";
+import {
+  CURRENCY_OPTIONS,
+  type CurrencyOption,
+  formatMetricDisplay,
+  getCurrencyOption,
+} from "../utils/currency";
+
+function AnimatedMetricValue({
+  metric,
+  currency,
+}: {
+  metric: ComputedMetricOut;
+  currency: CurrencyOption;
+}) {
+  const target = metric.status === "available" && metric.value !== null ? metric.value : null;
+  const [display, setDisplay] = useState<number>(target ?? 0);
+
+  useEffect(() => {
+    if (target === null) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      setDisplay(target);
+      return;
+    }
+
+    let rafId = 0;
+    const duration = 380;
+    const start = performance.now();
+
+    const step = (now: number) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(target * eased);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        setDisplay(target);
+      }
+    };
+
+    setDisplay(0);
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [target]);
+
+  if (target === null) {
+    return <span className="text-base font-normal text-[var(--text-muted)]">Unavailable</span>;
+  }
+  return <span className="tabular-nums">{formatMetricDisplay(display, metric.unit, currency)}</span>;
+}
+
+function getKpiIcon(key: string) {
+  if (key.includes("revenue") || key.includes("profit") || key === "aov") return DollarSign;
+  if (key === "orders") return ShoppingBag;
+  if (key === "units_sold") return Package;
+  if (key.includes("margin") || key.includes("discount") || key.includes("refund")) return Percent;
+  if (key.includes("customer")) return Users;
+  return TrendingUp;
+}
+
+export function OverviewPage() {
+  const { auth, activeWorkspace } = useAuth();
+  const { accentColors } = useTheme();
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [dash, setDash] = useState<AnalyticsDashboardOut | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [currencyCode, setCurrencyCode] = useState("SOURCE");
+  const [liveRates, setLiveRates] = useState<Record<string, number> | null>(null);
+  const [fxStatus, setFxStatus] = useState<"live" | "unavailable" | "loading">("loading");
+
+  const baseCurrency = getCurrencyOption(currencyCode);
+  const currency: CurrencyOption =
+    currencyCode === "SOURCE"
+      ? baseCurrency
+      : {
+          ...baseCurrency,
+          rateFromSource: liveRates?.[currencyCode] ?? baseCurrency.rateFromSource,
+        };
+
+  const loadData = useCallback(async () => {
+    if (!activeWorkspace) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [h, d, fx] = await Promise.all([
+        api.health(),
+        api.getAnalyticsDashboard({ workspace_id: activeWorkspace.id }),
+        api.getExchangeRates().catch(() => ({
+          base: "USD",
+          status: "unavailable" as const,
+          updated_at: null,
+          rates: { USD: 1 },
+        })),
+      ]);
+      setHealth(h);
+      setDash(d);
+      setLiveRates(fx.rates);
+      setFxStatus(fx.status);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load overview");
+    } finally {
+      setLoading(false);
+    }
+  }, [activeWorkspace]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+        <div className="min-w-0">
+          <p className="font-mono-tech text-[10px] font-medium uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+            {activeWorkspace?.industry ?? "Enterprise"} Telemetry
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
+            Executive <span className="font-editorial font-normal italic gradient-text">overview</span>
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+            {activeWorkspace?.name} · {auth?.organization.name}
+          </p>
+        </div>
+
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <select
+            aria-label="Display currency"
+            value={currencyCode}
+            onChange={(e) => setCurrencyCode(e.target.value)}
+            className="font-mono-tech rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1.5 text-[11px] text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+          >
+            {CURRENCY_OPTIONS.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          {currency.code !== "SOURCE" && currency.code !== "USD" && (
+            <Badge tone={fxStatus === "live" ? "info" : "warning"}>
+              {fxStatus === "live"
+                ? `1 USD = ${currency.rateFromSource.toFixed(4)} ${currency.code}`
+                : "FX unavailable"}
+            </Badge>
+          )}
+          {health && <Badge tone="success">SYS {health.status}</Badge>}
+          {dash?.data_freshness_at && (
+            <Badge tone="neutral">
+              {new Date(dash.data_freshness_at).toLocaleDateString()}
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+      ) : error ? (
+        <ErrorState message={error} onRetry={loadData} />
+      ) : !dash || !dash.dataset_id ? (
+        <EmptyState
+          title="No Mapped Analytical Dataset Yet"
+          description="Upload a dataset in Data Sources and confirm its schema mapping in Data Engineering to compute governed Executive KPIs."
+          action={
+            <Link to="/data-sources">
+              <Button>
+                Go to Data Sources <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          {/* Meridian Rounded Bento KPI Grid (Zero Clipping) */}
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+            {dash.kpis.slice(0, 8).map((kpi, idx) => {
+              const Icon = getKpiIcon(kpi.metric_key);
+              return (
+                <Card
+                  key={kpi.metric_key}
+                  style={{ animationDelay: `${idx * 35}ms` }}
+                  className="animate-card-enter min-w-0 p-5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-tech flex min-w-0 items-center gap-2 truncate text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--accent-soft)]">
+                        <Icon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+                      </span>
+                      <span className="truncate">{kpi.name}</span>
+                    </span>
+                    <span className="shrink-0" title={`${kpi.formula} — ${kpi.description}`}>
+                      <Info className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+                    </span>
+                  </div>
+
+                  <div className="mt-4 truncate text-2xl font-semibold leading-none tracking-tight text-[var(--text-primary)]">
+                    <AnimatedMetricValue metric={kpi} currency={currency} />
+                  </div>
+
+                  <div className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                    {kpi.status === "unavailable" ? (
+                      <span className="text-amber-500">
+                        Missing: {kpi.missing_dependencies.join(", ")}
+                      </span>
+                    ) : (
+                      <span className="line-clamp-2">{kpi.description}</span>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Card className="p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    01 / Time Series
+                  </span>
+                  <h3 className="mt-0.5 text-sm font-medium">Revenue Trend ({dash.dataset_name})</h3>
+                </div>
+                <Link
+                  to="/analytics"
+                  className="inline-flex items-center gap-1 text-xs text-[var(--accent-primary)] hover:underline"
+                >
+                  Analytics <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              {dash.time_series.length > 0 ? (
+                <div className="h-64 w-full">
+                  {(() => {
+                    const useNet =
+                      dash.time_series.every((pt) => pt.gross_revenue === undefined) &&
+                      dash.time_series.some((pt) => pt.net_revenue !== undefined);
+                    const seriesKey = useNet ? "net_revenue" : "gross_revenue";
+                    const seriesLabel = useNet ? "Net Revenue" : "Gross Revenue";
+                    return (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart
+                          data={dash.time_series.map((pt) => ({
+                            ...pt,
+                            [seriesKey]:
+                              pt[seriesKey] !== undefined
+                                ? Number(((pt[seriesKey] ?? 0) * currency.rateFromSource).toFixed(2))
+                                : undefined,
+                          }))}
+                        >
+                          <CartesianGrid strokeDasharray="2 4" stroke="var(--border-subtle)" />
+                          <defs>
+                            <linearGradient id="nexoraAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor={accentColors.start} stopOpacity={0.32} />
+                              <stop offset="95%" stopColor={accentColors.start} stopOpacity={0.01} />
+                            </linearGradient>
+                          </defs>
+                          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                          <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: "var(--bg-surface)",
+                              borderColor: "var(--border-strong)",
+                              color: "var(--text-primary)",
+                              borderRadius: "2px",
+                              fontSize: "11px",
+                            }}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey={seriesKey}
+                            name={`${seriesLabel} (${currency.symbol.trim()})`}
+                            stroke={accentColors.start}
+                            strokeWidth={1.75}
+                            fill="url(#nexoraAreaGrad)"
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--text-muted)]">Map order_date to view time-series trends.</p>
+              )}
+            </Card>
+
+            <Card className="p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <div>
+                  <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    02 / Breakdown
+                  </span>
+                  <h3 className="mt-0.5 text-sm font-medium">Sales by Category</h3>
+                </div>
+              </div>
+              {dash.by_category.length > 0 ? (
+                <div className="h-64 w-full">
+                  {(() => {
+                    const useNet =
+                      dash.by_category.every((pt) => pt.gross_revenue === null) &&
+                      dash.by_category.some((pt) => pt.net_revenue !== null);
+                    const barKey = useNet ? "net_revenue" : "gross_revenue";
+                    const barLabel = useNet ? "Net Revenue" : "Gross Revenue";
+                    return (
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart
+                          data={dash.by_category.map((pt) => ({
+                            ...pt,
+                            [barKey]:
+                              pt[barKey] !== null
+                                ? Number(((pt[barKey] ?? 0) * currency.rateFromSource).toFixed(2))
+                                : null,
+                          }))}
+                        >
+                          <CartesianGrid strokeDasharray="2 4" stroke="var(--border-subtle)" />
+                          <XAxis dataKey="dimension" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                          <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: "var(--bg-surface)",
+                              borderColor: "var(--border-strong)",
+                              color: "var(--text-primary)",
+                              borderRadius: "2px",
+                              fontSize: "11px",
+                            }}
+                          />
+                          <Bar
+                            dataKey={barKey}
+                            name={`${barLabel} (${currency.symbol.trim()})`}
+                            fill={accentColors.start}
+                            radius={[2, 2, 0, 0]}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    );
+                  })()}
+                </div>
+              ) : (
+                <p className="text-xs text-[var(--text-muted)]">Map category to view category breakdown.</p>
+              )}
+            </Card>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

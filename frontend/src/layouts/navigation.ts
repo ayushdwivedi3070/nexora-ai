@@ -1,0 +1,156 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Activity,
+  BarChart3,
+  Bot,
+  BrainCircuit,
+  Database,
+  FileBarChart2,
+  GitBranch,
+  LayoutDashboard,
+  Lightbulb,
+  Palette,
+  SearchCheck,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
+
+export interface NavItem {
+  id: string;
+  label: string;
+  path: string;
+  icon: LucideIcon;
+  permission: string;
+  phase: number;
+  summary: string;
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    path: "/overview",
+    icon: LayoutDashboard,
+    permission: "overview:read",
+    phase: 1,
+    summary: "Executive workspace summary, system health, and platform readiness.",
+  },
+  {
+    id: "data-sources",
+    label: "Data Sources",
+    path: "/data-sources",
+    icon: Database,
+    permission: "data_sources:read",
+    phase: 2,
+    summary: "Connect CSV, Excel, PostgreSQL, MySQL, and REST API sources.",
+  },
+  {
+    id: "data-engineering",
+    label: "Data Engineering",
+    path: "/data-engineering",
+    icon: GitBranch,
+    permission: "data_engineering:read",
+    phase: 3,
+    summary: "Data profiling, quality rules, schema mapping, and Bronze/Silver/Gold ETL.",
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    path: "/analytics",
+    icon: BarChart3,
+    permission: "analytics:read",
+    phase: 4,
+    summary: "Sales, Financial, Customer, Marketing, Product, Inventory, and Ops analytics.",
+  },
+  {
+    id: "ai-ml",
+    label: "AI & ML",
+    path: "/ai-ml",
+    icon: BrainCircuit,
+    permission: "ml:read",
+    phase: 5,
+    summary: "Forecasting, churn, segmentation, anomaly detection, and model registry.",
+  },
+  {
+    id: "copilot",
+    label: "AI Copilot",
+    path: "/copilot",
+    icon: Bot,
+    permission: "copilot:use",
+    phase: 6,
+    summary: "Natural-language Q&A grounded in semantic metrics and validated read-only SQL.",
+  },
+  {
+    id: "investigations",
+    label: "Investigations",
+    path: "/investigations",
+    icon: SearchCheck,
+    permission: "investigations:read",
+    phase: 7,
+    summary: "Variance analysis, segmentation, statistical tests, and evidence reports.",
+  },
+  {
+    id: "recommendations",
+    label: "Recommendations",
+    path: "/recommendations",
+    icon: Lightbulb,
+    permission: "recommendations:read",
+    phase: 7,
+    summary: "Evidence-backed action proposals, approvals, ownership, and outcome tracking.",
+  },
+  {
+    id: "simulations",
+    label: "Simulations",
+    path: "/simulations",
+    icon: SlidersHorizontal,
+    permission: "simulations:read",
+    phase: 7,
+    summary: "What-if scenario modeling without mutating production data.",
+  },
+  {
+    id: "monitoring",
+    label: "Monitoring",
+    path: "/monitoring",
+    icon: Activity,
+    permission: "monitoring:read",
+    phase: 8,
+    summary: "Data freshness, pipeline health, model drift, and alert rules.",
+  },
+  {
+    id: "reports",
+    label: "Reports",
+    path: "/reports",
+    icon: FileBarChart2,
+    permission: "reports:read",
+    phase: 8,
+    summary: "Scheduled exports (PDF, Excel, CSV) with governed metric definitions.",
+  },
+  {
+    id: "governance",
+    label: "Governance",
+    path: "/governance",
+    icon: ShieldCheck,
+    permission: "governance:read",
+    phase: 8,
+    summary: "Data catalog, business glossary, lineage, and dataset certification.",
+  },
+  {
+    id: "appearance",
+    label: "Appearance",
+    path: "/appearance",
+    icon: Palette,
+    permission: "admin:manage",
+    phase: 8,
+    summary: "Customize themes, accent colors, sidebar palette, typography, and UI behavior.",
+  },
+  {
+    id: "administration",
+    label: "Administration",
+    path: "/administration",
+    icon: Settings,
+    permission: "admin:manage",
+    phase: 1,
+    summary: "Organization, workspaces, users, roles, and audit logs.",
+  },
+];

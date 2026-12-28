@@ -1,0 +1,475 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { Check, UserCheck, UserX, X } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { api, ApiError } from "../services/api";
+import type { AccessRequestOut, AuditLogOut, MemberOut } from "../types/platform";
+import { Badge, Button, Card, ErrorState, Input, Select, Skeleton } from "../components/ui/Primitives";
+
+const ROLES = ["Administrator", "Analyst", "Data Engineer", "Executive/Viewer"] as const;
+type AssignableRole = (typeof ROLES)[number];
+
+export function AdministrationPage() {
+  const { auth, refresh } = useAuth();
+  const [members, setMembers] = useState<MemberOut[]>([]);
+  const [requests, setRequests] = useState<AccessRequestOut[]>([]);
+  const [logs, setLogs] = useState<AuditLogOut[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Access request action state
+  const [roleOverrides, setRoleOverrides] = useState<Record<string, AssignableRole>>({});
+  const [reqMsg, setReqMsg] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+  const [previewPhoto, setPreviewPhoto] = useState<{ name: string; src: string } | null>(null);
+
+  // Invite form state
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteName, setInviteName] = useState("");
+  const [invitePassword, setInvitePassword] = useState("");
+  const [inviteRole, setInviteRole] = useState("Analyst");
+  const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+
+  // Workspace form state
+  const [wsName, setWsName] = useState("");
+  const [wsIndustry, setWsIndustry] = useState("Retail & E-commerce");
+  const [wsMsg, setWsMsg] = useState<string | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [m, r, l] = await Promise.all([
+        api.listMembers(),
+        api.listAccessRequests(),
+        api.listAuditLogs(25),
+      ]);
+      setMembers(m);
+      setRequests(r);
+      setLogs(l);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Failed to load administration data");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleDecision = async (req: AccessRequestOut, decision: "approved" | "rejected") => {
+    setReqMsg(null);
+    try {
+      let reviewNote: string | undefined;
+      if (decision === "rejected") {
+        const input = window.prompt("Optional reason for declining this request (leave blank to skip):") ?? "";
+        reviewNote = input.trim() || undefined;
+      }
+      const chosenRole = roleOverrides[req.id] ?? (req.requested_role as AssignableRole);
+      await api.decideAccessRequest(req.id, {
+        decision,
+        approved_role: decision === "approved" ? chosenRole : undefined,
+        review_note: reviewNote,
+      });
+      setReqMsg({
+        tone: "success",
+        text:
+          decision === "approved"
+            ? `${req.full_name} approved as ${chosenRole}. They can now sign in.`
+            : `${req.full_name}'s access request was rejected.`,
+      });
+      await loadData();
+    } catch (err) {
+      setReqMsg({
+        tone: "danger",
+        text: err instanceof ApiError ? err.message : "Failed to process access request",
+      });
+    }
+  };
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInviteMsg(null);
+    try {
+      await api.inviteMember({
+        email: inviteEmail,
+        full_name: inviteName,
+        password: invitePassword,
+        role: inviteRole,
+      });
+      setInviteEmail("");
+      setInviteName("");
+      setInvitePassword("");
+      setInviteMsg("Member added successfully.");
+      await loadData();
+    } catch (err) {
+      setInviteMsg(err instanceof ApiError ? err.message : "Failed to add member");
+    }
+  };
+
+  const handleCreateWorkspace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setWsMsg(null);
+    try {
+      await api.createWorkspace({ name: wsName, industry: wsIndustry });
+      setWsName("");
+      setWsMsg("Workspace created.");
+      await refresh();
+      await loadData();
+    } catch (err) {
+      setWsMsg(err instanceof ApiError ? err.message : "Failed to create workspace");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={loadData} />;
+  }
+
+  const pendingCount = requests.filter((r) => r.status === "pending").length;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--border-subtle)] pb-5">
+        <div>
+          <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[var(--accent-primary)]">
+            Platform Security
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
+            Organization &amp; <span className="font-editorial font-normal italic gradient-text">access</span>
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+            Approve employee requests, manage workspaces, RBAC roles, and review audit logs for{" "}
+            <span className="font-medium text-[var(--text-primary)]">{auth?.organization.name}</span>.
+          </p>
+        </div>
+        {auth?.organization.slug && (
+          <div className="rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1.5 text-[11px]">
+            <span className="text-[var(--text-muted)]">Org Join Code: </span>
+            <span className="font-mono-tech font-medium text-[var(--accent-primary)]">
+              {auth.organization.slug}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Employee Access Requests Approval Queue */}
+      <Card className="overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-3.5">
+          <div className="flex items-center gap-2">
+            <UserCheck className="h-4 w-4 text-[var(--accent-primary)]" />
+            <h3 className="text-sm font-medium">Employee Access Requests</h3>
+          </div>
+          <Badge tone={pendingCount > 0 ? "warning" : "success"}>
+            {pendingCount > 0 ? `${pendingCount} pending approval` : "All caught up"}
+          </Badge>
+        </div>
+
+        {reqMsg && (
+          <div
+            className={`mx-5 mt-4 rounded-sm border px-3.5 py-2.5 text-xs ${
+              reqMsg.tone === "success"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
+                : "border-red-500/30 bg-red-500/10 text-red-400"
+            }`}
+          >
+            {reqMsg.text}
+          </div>
+        )}
+
+        {requests.length === 0 ? (
+          <p className="p-6 text-center text-xs text-[var(--text-muted)]">
+            No employee join requests yet. Staff can request access from the <strong>Employee join</strong> tab on the Sign-in page.
+          </p>
+        ) : (
+          <div className="divide-y divide-[var(--border-subtle)]">
+            {requests.map((req) => {
+              const isPending = req.status === "pending";
+              const selectedRole = roleOverrides[req.id] ?? (req.requested_role as AssignableRole);
+              return (
+                <div
+                  key={req.id}
+                  className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-[var(--bg-surface-muted)]/40"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    {req.avatar_data ? (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewPhoto({ name: req.full_name, src: req.avatar_data! })}
+                        className="shrink-0 cursor-pointer"
+                        title="Click to enlarge verification photo"
+                      >
+                        <img
+                          src={req.avatar_data}
+                          alt={req.full_name}
+                          className="h-12 w-12 rounded-sm border border-[var(--border-strong)] object-cover"
+                        />
+                      </button>
+                    ) : (
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-sm font-medium text-[var(--accent-primary)]">
+                        {req.full_name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium text-[var(--text-primary)]">{req.full_name}</span>
+                        <Badge
+                          tone={
+                            req.status === "approved"
+                              ? "success"
+                              : req.status === "rejected"
+                                ? "danger"
+                                : "warning"
+                          }
+                        >
+                          {req.status}
+                        </Badge>
+                        <Badge tone="info">{req.requested_role}</Badge>
+                      </div>
+                      <div className="mt-0.5 text-xs text-[var(--text-secondary)]">{req.email}</div>
+                      {req.department_note && (
+                        <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                          Note: {req.department_note}
+                        </div>
+                      )}
+                      {req.review_note && req.status === "rejected" && (
+                        <div className="mt-0.5 text-[11px] text-red-400">
+                          Decline reason: {req.review_note}
+                        </div>
+                      )}
+                      <div className="mt-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                        Requested {new Date(req.created_at).toLocaleString()}
+                      </div>
+                    </div>
+                  </div>
+
+                  {isPending && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        aria-label={`Assign role for ${req.full_name}`}
+                        value={selectedRole}
+                        onChange={(e) =>
+                          setRoleOverrides((prev) => ({
+                            ...prev,
+                            [req.id]: e.target.value as AssignableRole,
+                          }))
+                        }
+                        className="rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2.5 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                      >
+                        {ROLES.map((r) => (
+                          <option key={r} value={r}>
+                            {r}
+                          </option>
+                        ))}
+                      </select>
+                      <Button onClick={() => void handleDecision(req, "approved")}>
+                        <Check className="h-3.5 w-3.5" />
+                        Approve
+                      </Button>
+                      <Button variant="danger" onClick={() => void handleDecision(req, "rejected")}>
+                        <UserX className="h-3.5 w-3.5" />
+                        Reject
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="p-5">
+          <h3 className="text-sm font-medium">Add Organization Member Directly</h3>
+          <form onSubmit={handleInvite} className="mt-4 space-y-3">
+            <Input
+              label="Full Name"
+              name="inviteName"
+              required
+              value={inviteName}
+              onChange={(e) => setInviteName(e.target.value)}
+            />
+            <Input
+              label="Work Email"
+              name="inviteEmail"
+              type="email"
+              required
+              value={inviteEmail}
+              onChange={(e) => setInviteEmail(e.target.value)}
+            />
+            <Input
+              label="Temporary Password"
+              name="invitePassword"
+              type="password"
+              required
+              minLength={8}
+              value={invitePassword}
+              onChange={(e) => setInvitePassword(e.target.value)}
+            />
+            <Select label="Role" name="inviteRole" value={inviteRole} onChange={(e) => setInviteRole(e.target.value)}>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </Select>
+            {inviteMsg && <p className="text-xs text-[var(--text-secondary)]">{inviteMsg}</p>}
+            <Button type="submit">Add Member</Button>
+          </form>
+        </Card>
+
+        <Card className="p-5">
+          <h3 className="text-sm font-medium">Create Workspace</h3>
+          <form onSubmit={handleCreateWorkspace} className="mt-4 space-y-3">
+            <Input
+              label="Workspace Name"
+              name="wsName"
+              required
+              placeholder="EMEA Retail"
+              value={wsName}
+              onChange={(e) => setWsName(e.target.value)}
+            />
+            <Input
+              label="Industry Focus"
+              name="wsIndustry"
+              required
+              value={wsIndustry}
+              onChange={(e) => setWsIndustry(e.target.value)}
+            />
+            {wsMsg && <p className="text-xs text-[var(--text-secondary)]">{wsMsg}</p>}
+            <Button type="submit" variant="secondary">
+              Create Workspace
+            </Button>
+          </form>
+        </Card>
+      </div>
+
+      <Card className="overflow-hidden">
+        <div className="border-b border-[var(--border-subtle)] px-5 py-3.5">
+          <h3 className="text-sm font-medium">Organization Members ({members.length})</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[var(--bg-surface-muted)] text-xs text-[var(--text-secondary)]">
+              <tr>
+                <th className="px-5 py-2.5 font-medium">Name</th>
+                <th className="px-5 py-2.5 font-medium">Email</th>
+                <th className="px-5 py-2.5 font-medium">Role</th>
+                <th className="px-5 py-2.5 font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)]">
+              {members.map((m) => (
+                <tr key={m.user_id}>
+                  <td className="px-5 py-3 font-medium">
+                    <div className="flex items-center gap-2.5">
+                      {m.avatar_data ? (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPhoto({ name: m.full_name, src: m.avatar_data! })}
+                          className="shrink-0 cursor-pointer"
+                        >
+                          <img
+                            src={m.avatar_data}
+                            alt={m.full_name}
+                            className="h-7 w-7 rounded-sm border border-[var(--border-subtle)] object-cover"
+                          />
+                        </button>
+                      ) : (
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-[var(--bg-surface-muted)] text-xs font-medium text-[var(--accent-primary)]">
+                          {m.full_name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span>{m.full_name}</span>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3 text-[var(--text-secondary)]">{m.email}</td>
+                  <td className="px-5 py-3">
+                    <Badge tone="info">{m.role}</Badge>
+                  </td>
+                  <td className="px-5 py-3">
+                    <Badge tone={m.is_active ? "success" : "danger"}>
+                      {m.is_active ? "Active" : "Disabled"}
+                    </Badge>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      <Card className="overflow-hidden">
+        <div className="border-b border-[var(--border-subtle)] px-5 py-3.5">
+          <h3 className="text-sm font-medium">Recent Audit Events ({logs.length})</h3>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="bg-[var(--bg-surface-muted)] text-xs text-[var(--text-secondary)]">
+              <tr>
+                <th className="px-5 py-2.5 font-medium">Action</th>
+                <th className="px-5 py-2.5 font-medium">Resource</th>
+                <th className="px-5 py-2.5 font-medium">Request ID</th>
+                <th className="px-5 py-2.5 font-medium">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-subtle)]">
+              {logs.map((log) => (
+                <tr key={log.id}>
+                  <td className="px-5 py-2.5 font-mono text-xs">{log.action}</td>
+                  <td className="px-5 py-2.5 text-xs text-[var(--text-secondary)]">{log.resource_type}</td>
+                  <td className="px-5 py-2.5 font-mono text-xs text-[var(--text-muted)]">
+                    {log.request_id ?? "-"}
+                  </td>
+                  <td className="px-5 py-2.5 text-xs text-[var(--text-muted)]">
+                    {new Date(log.created_at).toLocaleString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+
+      {/* Photo Preview Modal */}
+      {previewPhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setPreviewPhoto(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-md rounded-sm border border-white/15 bg-[var(--bg-surface)] p-4 shadow-2xl"
+          >
+            <div className="mb-3 flex items-center justify-between gap-4">
+              <span className="text-sm font-medium">{previewPhoto.name}</span>
+              <button
+                type="button"
+                onClick={() => setPreviewPhoto(null)}
+                className="cursor-pointer rounded-sm p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <img
+              src={previewPhoto.src}
+              alt={previewPhoto.name}
+              className="max-h-96 w-full rounded-sm object-contain"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

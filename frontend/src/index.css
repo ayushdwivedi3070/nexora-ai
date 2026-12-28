@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+/*
+ * NEXORA Meridian Design System
+ * Synthesized from:
+ *  - Ombrel: ink-navy + cool mist-gray authority, marine teal accent, hairline spec tables, telemetry ruler
+ *  - Cody Brown Design: warm glass pill nav, 10px bento card geometry, day/night toggle, hairline accordions
+ *  - Binaery: cosmic-slate depth, restrained teal->azure gradient rim, monospace counters, scroll progress bar
+ */
+
+:root {
+  --bg-app: #eceff2;
+  --bg-surface: #ffffff;
+  --bg-surface-muted: #f3f5f7;
+  --bg-sidebar: #0b1218;
+  --bg-sidebar-hover: #14202b;
+  --text-primary: #0f171f;
+  --text-secondary: #435160;
+  --text-muted: #64748b;
+  --border-subtle: rgba(15, 23, 31, 0.1);
+  --border-strong: rgba(15, 23, 31, 0.22);
+  --accent-primary: #0d9488;
+  --accent-primary-hover: #0f766e;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(13, 148, 136, 0.1);
+  --accent-gradient: linear-gradient(135deg, #0d9488 0%, #2563eb 100%);
+  --ui-radius: 0.625rem;
+  --ui-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --status-success: #059669;
+  --status-warning: #d97706;
+  --status-danger: #dc2626;
+}
+
+.dark {
+  --bg-app: #0c1218;
+  --bg-surface: #121a22;
+  --bg-surface-muted: #18232d;
+  --bg-sidebar: #090f14;
+  --bg-sidebar-hover: #14202b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #9fb0c0;
+  --text-muted: #708294;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --accent-primary: #2dd4bf;
+  --accent-primary-hover: #5eead4;
+  --accent-fg: #071316;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+  --accent-gradient: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 55%, #60a5fa 100%);
+  --status-success: #10b981;
+  --status-warning: #f59e0b;
+  --status-danger: #f87171;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-app);
+  background-image: var(--bg-app-image, none);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--ui-font, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  overflow-x: clip;
+}
+
+.no-animations *,
+.no-animations *::before,
+.no-animations *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide visible scrollbar chrome while preserving wheel/keyboard/touch scrolling */
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: fadeSlideUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-card-enter {
+  animation: fadeSlideUp 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-panel-in {
+  animation: panelFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.font-display {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-editorial {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(45, 212, 191, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(45, 212, 191, 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-ambient-radial {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 20% 0%, rgba(45, 212, 191, 0.11), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 15%, rgba(56, 189, 248, 0.08), transparent 60%);
+}
+
+:root:not(.dark) .bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 31, 0.045) 1px, transparent 1px);
+}
+
+:root:not(.dark) .bg-ambient-radial {
+  background-image:
+    radial-gradient(ellipse 65% 45% at 20% 0%, rgba(13, 148, 136, 0.09), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 15%, rgba(37, 99, 235, 0.06), transparent 60%);
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gradient-text {
+  background-image: linear-gradient(110deg, #2dd4bf 0%, #38bdf8 55%, #818cf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root:not(.dark) .gradient-text {
+  background-image: linear-gradient(110deg, #0f766e 0%, #0284c7 55%, #2563eb 100%);
+}
