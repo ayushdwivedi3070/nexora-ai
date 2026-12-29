@@ -144,12 +144,30 @@ a,
   touch-action: manipulation;
 }
 
-.safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
+@layer utilities {
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
 }
 
-.safe-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+.main-content-pad {
+  padding: max(1.5rem, env(safe-area-inset-top, 0px)) 1rem 6rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .main-content-pad {
+    padding: max(1.75rem, env(safe-area-inset-top, 0px)) 1.5rem 6rem 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .main-content-pad {
+    padding: 2rem 2rem 2.5rem 2rem;
+  }
 }
 
 @keyframes sheetSlideUp {

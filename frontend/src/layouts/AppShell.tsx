@@ -278,7 +278,7 @@ export function AppShell() {
       >
         {/* Desktop Top Header ONLY — removed on mobile for a clean full-screen native app feel */}
         <header className="gpu-layer sticky top-0 z-30 hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md lg:block">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-6">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="min-w-0">
                 <div className="font-mono-tech flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
@@ -415,10 +415,10 @@ export function AppShell() {
           </div>
         </header>
 
-        {/* Clean top breathing room on mobile (no logo header bar) + bottom nav clearance */}
+        {/* Generous top & side spacing on Desktop/Website + safe-area clearance on Mobile */}
         <main
           key={location.pathname}
-          className="animate-page-enter safe-top mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-x-clip px-4 pb-24 pt-6 sm:px-6 sm:pb-24 sm:pt-7 lg:p-8 lg:pb-8"
+          className="animate-page-enter main-content-pad mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-x-clip"
         >
           <Outlet />
         </main>
