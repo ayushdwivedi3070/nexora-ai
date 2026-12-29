@@ -4,8 +4,8 @@ import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  LayoutGrid,
   LogOut,
-  Menu,
   Moon,
   Sun,
   X,
@@ -14,9 +14,38 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { api } from "../services/api";
 import type { AccessRequestOut } from "../types/platform";
-import { NAV_ITEMS } from "./navigation";
+import { NAV_ITEMS, type NavItem } from "./navigation";
 import { Badge } from "../components/ui/Primitives";
 import { NexoraLogoMark } from "../pages/HomePage";
+
+const MOBILE_PRIMARY_ORDER = [
+  "overview",
+  "analytics",
+  "ai-ml",
+  "copilot",
+  "data-sources",
+  "data-engineering",
+  "monitoring",
+  "reports",
+  "governance",
+];
+
+const SHORT_LABELS: Record<string, string> = {
+  overview: "Home",
+  analytics: "Analytics",
+  "ai-ml": "AI & ML",
+  copilot: "Copilot",
+  "data-sources": "Sources",
+  "data-engineering": "ETL",
+  investigations: "Investigate",
+  recommendations: "Actions",
+  simulations: "Simulate",
+  monitoring: "Monitor",
+  reports: "Reports",
+  governance: "Govern",
+  appearance: "Theme",
+  administration: "Admin",
+};
 
 export function AppShell() {
   const { auth, activeWorkspace, setActiveWorkspaceId, hasPermission, logout } = useAuth();
@@ -25,10 +54,29 @@ export function AppShell() {
   const navigate = useNavigate();
 
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [alerts, setAlerts] = useState<Record<string, any>[]>([]);
   const [pendingReqs, setPendingReqs] = useState<AccessRequestOut[]>([]);
+
+  useEffect(() => {
+    setMoreOpen(false);
+    setNotifOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [moreOpen]);
 
   useEffect(() => {
     if (!activeWorkspace || !hasPermission("monitoring:read")) {
@@ -54,7 +102,17 @@ export function AppShell() {
   const visibleNav = NAV_ITEMS.filter((item) => hasPermission(item.permission));
   const currentNav = NAV_ITEMS.find((item) => location.pathname.startsWith(item.path));
 
+  // Build smart 4-tab + "More" bottom navigation bar for mobile app experience
+  const mobilePrimaryTabs: NavItem[] = [];
+  for (const id of MOBILE_PRIMARY_ORDER) {
+    if (mobilePrimaryTabs.length >= 4) break;
+    const found = visibleNav.find((item) => item.id === id);
+    if (found) mobilePrimaryTabs.push(found);
+  }
+  const activeInPrimary = mobilePrimaryTabs.some((t) => location.pathname.startsWith(t.path));
+
   const handleLogout = async () => {
+    setMoreOpen(false);
     await logout();
     navigate("/login", { replace: true });
   };
@@ -92,14 +150,6 @@ export function AppShell() {
             <ChevronLeft className="h-4 w-4" />
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(false)}
-          aria-label="Close navigation"
-          className="rounded-full p-1.5 text-white/45 hover:bg-white/[0.06] hover:text-white lg:hidden"
-        >
-          <X className="h-4 w-4" />
-        </button>
       </div>
 
       {collapsed && (
@@ -121,7 +171,6 @@ export function AppShell() {
             <NavLink
               key={item.id}
               to={item.path}
-              onClick={() => setMobileOpen(false)}
               title={collapsed ? item.label : undefined}
               className={({ isActive }) =>
                 `group relative flex items-center rounded-lg py-2 text-xs font-medium tracking-wide transition-all duration-150 ${
@@ -138,7 +187,7 @@ export function AppShell() {
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[var(--accent-primary)]"
+                      className="absolute bottom-1.5 left-0 top-1.5 w-[3px] rounded-full bg-[var(--accent-primary)]"
                     />
                   )}
                   <Icon
@@ -167,7 +216,7 @@ export function AppShell() {
             ) : (
               <span
                 title={`${auth?.user.full_name} (${auth?.role})`}
-                className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-xs font-semibold text-[var(--accent-primary)]"
+                className="flex aspect-square h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-xs font-semibold text-[var(--accent-primary)]"
               >
                 {auth?.user.full_name.charAt(0).toUpperCase()}
               </span>
@@ -182,7 +231,7 @@ export function AppShell() {
                 className="aspect-square h-7 w-7 shrink-0 rounded-lg border border-white/15 object-cover"
               />
             ) : (
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-semibold text-[var(--accent-primary)]">
+              <span className="flex aspect-square h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-semibold text-[var(--accent-primary)]">
                 {auth?.user.full_name.charAt(0).toUpperCase()}
               </span>
             )}
@@ -210,7 +259,7 @@ export function AppShell() {
   );
 
   return (
-    <div className="font-display flex min-h-screen text-[var(--text-primary)]">
+    <div className="font-display flex min-h-screen overscroll-y-contain text-[var(--text-primary)]">
       {/* Desktop Fixed Sidebar — always pinned, never scrolls with page */}
       <aside
         className={`hidden transition-[width] duration-200 lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block ${
@@ -220,47 +269,36 @@ export function AppShell() {
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-            aria-hidden="true"
-          />
-          <aside className="relative z-10 w-60 max-w-[80vw]">{sidebarContent}</aside>
-        </div>
-      )}
-
-      {/* Main Content Column — offset by sidebar width on desktop, min-w-0 prevents clipping */}
+      {/* Main Content Column — offset by sidebar width on desktop */}
       <div
         className={`flex min-w-0 flex-1 flex-col transition-[padding-left] duration-200 ${
           collapsed ? "lg:pl-16" : "lg:pl-60"
         }`}
       >
-        {/* Floating Glassmorphic Header */}
-        <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 backdrop-blur-xl sm:px-6">
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setMobileOpen(true)}
-                aria-label="Open navigation"
-                className="rounded-lg p-2 text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)] lg:hidden"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
+        {/* App Header (compact native bar on mobile, full breadcrumb bar on desktop) */}
+        <header className="safe-top sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-xl">
+          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-16">
+            <div className="flex min-w-0 items-center gap-2.5">
+              {/* Mobile Logo Mark */}
+              <Link to="/overview" className="shrink-0 text-[var(--text-primary)] lg:hidden">
+                <NexoraLogoMark className="h-5 w-5" />
+              </Link>
               <div className="min-w-0">
-                <div className="font-mono-tech flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                <div className="font-mono-tech hidden items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)] lg:flex">
                   <span>NEXORA</span>
                   <span>/</span>
                   <span className="truncate text-[var(--accent-primary)]">
                     {currentNav?.label ?? "Workspace"}
                   </span>
                 </div>
-                <h1 className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-                  {currentNav?.label ?? "Platform"}
+                <h1 className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)] lg:text-sm">
+                  {currentNav?.label ?? "NEXORA AI"}
                 </h1>
+                {activeWorkspace && (
+                  <p className="truncate text-[10px] text-[var(--text-muted)] lg:hidden">
+                    {activeWorkspace.name}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -270,7 +308,7 @@ export function AppShell() {
                   aria-label="Select workspace"
                   value={activeWorkspace?.id ?? ""}
                   onChange={(e) => setActiveWorkspaceId(e.target.value)}
-                  className="font-mono-tech hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1.5 text-[11px] text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none sm:block"
+                  className="font-mono-tech hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-1.5 text-[11px] text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none lg:block"
                 >
                   {auth.workspaces.map((ws) => (
                     <option key={ws.id} value={ws.id}>
@@ -284,7 +322,7 @@ export function AppShell() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                className="interactive-press flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               >
                 {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
               </button>
@@ -294,7 +332,7 @@ export function AppShell() {
                   type="button"
                   onClick={() => setNotifOpen((o) => !o)}
                   aria-label="Notifications"
-                  className="relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  className="interactive-press relative flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                 >
                   <Bell className="h-4 w-4" />
                   {totalNotifCount > 0 && (
@@ -304,7 +342,7 @@ export function AppShell() {
                   )}
                 </button>
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 max-w-[90vw] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-2xl">
+                  <div className="fixed left-4 right-4 top-16 z-50 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                     <div className="flex items-center justify-between">
                       <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em]">Notifications</span>
                       <Badge tone={totalNotifCount > 0 ? "warning" : "success"}>
@@ -315,7 +353,7 @@ export function AppShell() {
                     {pendingReqs.length > 0 && (
                       <div className="mt-3 space-y-2 border-b border-[var(--border-subtle)] pb-3">
                         <div className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-amber-500">
-                          Employee Access Requests ({pendingReqs.length})
+                          Employee Requests ({pendingReqs.length})
                         </div>
                         {pendingReqs.slice(0, 3).map((r) => (
                           <div
@@ -323,20 +361,20 @@ export function AppShell() {
                             className="flex items-center gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-xs"
                           >
                             {r.avatar_data ? (
-                                <img
-                                  src={r.avatar_data}
-                                  alt={r.full_name}
-                                  className="aspect-square h-7 w-7 shrink-0 rounded-lg object-cover"
-                                />
+                              <img
+                                src={r.avatar_data}
+                                alt={r.full_name}
+                                className="aspect-square h-7 w-7 shrink-0 rounded-lg object-cover"
+                              />
                             ) : (
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-amber-500/20 text-[11px] font-semibold text-amber-500">
+                              <span className="flex aspect-square h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-[11px] font-semibold text-amber-500">
                                 {r.full_name.charAt(0).toUpperCase()}
                               </span>
                             )}
                             <div className="min-w-0 flex-1">
                               <div className="truncate font-medium text-[var(--text-primary)]">{r.full_name}</div>
                               <div className="truncate text-[10px] text-[var(--text-muted)]">
-                                Requested: {r.requested_role}
+                                {r.requested_role}
                               </div>
                             </div>
                           </div>
@@ -346,14 +384,14 @@ export function AppShell() {
                           onClick={() => setNotifOpen(false)}
                           className="block text-xs font-medium text-[var(--accent-primary)] hover:underline"
                         >
-                          Review &amp; Approve Requests →
+                          Review Requests →
                         </Link>
                       </div>
                     )}
 
                     {alerts.length === 0 ? (
                       <p className="mt-2.5 text-xs text-[var(--text-muted)]">
-                        No active system alerts in {activeWorkspace?.name ?? "this workspace"}.
+                        No active alerts in {activeWorkspace?.name ?? "this workspace"}.
                       </p>
                     ) : (
                       <div className="mt-2.5 max-h-48 space-y-2 overflow-y-auto">
@@ -376,7 +414,7 @@ export function AppShell() {
                       onClick={() => setNotifOpen(false)}
                       className="mt-3 block text-xs font-medium text-[var(--accent-primary)] hover:underline"
                     >
-                      Open Monitoring &amp; Alerts →
+                      Open Monitoring →
                     </Link>
                   </div>
                 )}
@@ -385,10 +423,212 @@ export function AppShell() {
           </div>
         </header>
 
-        <main key={location.pathname} className="animate-page-enter mx-auto w-full min-w-0 max-w-7xl flex-1 p-5 sm:p-8">
+        {/* Bottom padding ensures content never hides behind mobile bottom tab bar */}
+        <main
+          key={location.pathname}
+          className="animate-page-enter mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8"
+        >
           <Outlet />
         </main>
       </div>
+
+      {/* Native Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="safe-bottom fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch px-1">
+          {mobilePrimaryTabs.map((item) => {
+            const Icon = item.icon;
+            const shortLabel = SHORT_LABELS[item.id] ?? item.label;
+            return (
+              <NavLink
+                key={item.id}
+                to={item.path}
+                className={({ isActive }) =>
+                  `relative flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-all duration-150 active:scale-95 ${
+                    isActive
+                      ? "text-[var(--accent-primary)]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute top-0 h-[2.5px] w-7 rounded-b-full transition-opacity ${
+                        isActive ? "bg-[var(--accent-primary)] opacity-100" : "opacity-0"
+                      }`}
+                    />
+                    <span
+                      className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+                        isActive ? "bg-[var(--accent-soft)]" : "bg-transparent"
+                      }`}
+                    >
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.2 : 1.8} />
+                    </span>
+                    <span className="truncate leading-none">{shortLabel}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+
+          {/* 5th Tab: More / All Sections Sheet */}
+          <button
+            type="button"
+            onClick={() => setMoreOpen((open) => !open)}
+            aria-expanded={moreOpen}
+            aria-label="All sections"
+            className={`relative flex cursor-pointer flex-col items-center justify-center gap-1 text-[10px] font-medium transition-all duration-150 active:scale-95 ${
+              moreOpen || !activeInPrimary
+                ? "text-[var(--accent-primary)]"
+                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute top-0 h-[2.5px] w-7 rounded-b-full transition-opacity ${
+                moreOpen || !activeInPrimary ? "bg-[var(--accent-primary)] opacity-100" : "opacity-0"
+              }`}
+            />
+            <span
+              className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+                moreOpen || !activeInPrimary ? "bg-[var(--accent-soft)]" : "bg-transparent"
+              }`}
+            >
+              <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={moreOpen || !activeInPrimary ? 2.2 : 1.8} />
+            </span>
+            <span className="leading-none">More</span>
+          </button>
+        </div>
+      </nav>
+
+      {/* Native Mobile Bottom Sheet — All Sections + Workspace + Account */}
+      {moreOpen && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="All app sections"
+        >
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            onClick={() => setMoreOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="animate-sheet-up safe-bottom relative z-10 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 pb-6 pt-3 shadow-2xl">
+            {/* Drag Handle */}
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
+
+            {/* Profile Header */}
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+              <div className="flex min-w-0 items-center gap-3">
+                {auth?.user.avatar_data ? (
+                  <img
+                    src={auth.user.avatar_data}
+                    alt={auth.user.full_name}
+                    className="aspect-square h-10 w-10 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
+                  />
+                ) : (
+                  <span className="flex aspect-square h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-primary)]">
+                    {auth?.user.full_name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                    {auth?.user.full_name}
+                  </div>
+                  <div className="font-mono-tech truncate text-[10px] uppercase tracking-[0.12em] text-[var(--accent-primary)]">
+                    {auth?.role} · {auth?.organization.name}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(false)}
+                aria-label="Close menu"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Workspace Switcher */}
+            {auth && auth.workspaces.length > 0 && (
+              <div className="mt-4">
+                <label className="font-mono-tech mb-1.5 block text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                  Active Workspace
+                </label>
+                <select
+                  aria-label="Select workspace"
+                  value={activeWorkspace?.id ?? ""}
+                  onChange={(e) => setActiveWorkspaceId(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                >
+                  {auth.workspaces.map((ws) => (
+                    <option key={ws.id} value={ws.id}>
+                      {ws.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {/* All Sections Grid */}
+            <div className="mt-5">
+              <div className="font-mono-tech mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                All Sections
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                {visibleNav.map((item) => {
+                  const Icon = item.icon;
+                  const shortLabel = SHORT_LABELS[item.id] ?? item.label;
+                  const isActive = location.pathname.startsWith(item.path);
+                  return (
+                    <NavLink
+                      key={item.id}
+                      to={item.path}
+                      onClick={() => setMoreOpen(false)}
+                      className={`flex flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3.5 text-center transition-all active:scale-95 ${
+                        isActive
+                          ? "border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 text-[var(--text-primary)]"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={isActive ? 2.2 : 1.75} />
+                      <span className="w-full truncate text-[11px] font-medium leading-tight">
+                        {shortLabel}
+                      </span>
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] pt-4">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="interactive-press flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] py-2.5 text-xs font-medium text-[var(--text-primary)]"
+              >
+                {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="interactive-press flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 py-2.5 text-xs font-medium text-red-600 dark:text-red-400"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

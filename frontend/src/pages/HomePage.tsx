@@ -362,8 +362,8 @@ export function HomePage() {
               </span>
             </div>
 
-            {/* Clean Underline Tab Bar instead of 5 heavy cards */}
-            <div className="mt-10 flex flex-wrap gap-1 border-b border-[var(--border-subtle)]">
+            {/* Clean Underline Tab Bar (horizontal swipe on mobile) */}
+            <div className="mt-10 flex flex-nowrap gap-1 overflow-x-auto border-b border-[var(--border-subtle)]">
               {WORKFLOW_STAGES.map((item, idx) => {
                 const isActive = idx === activeStage;
                 return (
@@ -371,7 +371,7 @@ export function HomePage() {
                     key={item.code}
                     type="button"
                     onClick={() => setActiveStage(idx)}
-                    className={`interactive-press -mb-px cursor-pointer border-b-2 px-4 py-3 text-xs font-medium transition-colors sm:px-5 sm:text-sm ${
+                    className={`interactive-press -mb-px shrink-0 cursor-pointer whitespace-nowrap border-b-2 px-4 py-3 text-xs font-medium transition-colors sm:px-5 sm:text-sm ${
                       isActive
                         ? "border-[var(--accent-primary)] text-[var(--text-primary)]"
                         : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"

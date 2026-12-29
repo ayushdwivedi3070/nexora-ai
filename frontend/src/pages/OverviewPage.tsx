@@ -204,27 +204,27 @@ export function OverviewPage() {
         />
       ) : (
         <>
-          {/* Flat Hairline KPI Grid (Consistent Padding, Zero Box Soup) */}
-          <div className="grid gap-px overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:grid-cols-2 lg:grid-cols-4">
+          {/* Flat Hairline KPI Grid (2x2 on phone app, 4-col on desktop) */}
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] lg:grid-cols-4">
             {dash.kpis.slice(0, 8).map((kpi, idx) => {
               const Icon = getKpiIcon(kpi.metric_key);
               return (
                 <div
                   key={kpi.metric_key}
                   style={{ animationDelay: `${idx * 30}ms` }}
-                  className="animate-card-enter min-w-0 bg-[var(--bg-surface)] p-5 transition-colors hover:bg-[var(--bg-surface-muted)]/60"
+                  className="animate-card-enter min-w-0 bg-[var(--bg-surface)] p-4 transition-colors hover:bg-[var(--bg-surface-muted)]/60 sm:p-5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-tech flex min-w-0 items-center gap-2 truncate text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                    <span className="font-mono-tech flex min-w-0 items-center gap-1.5 truncate text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
                       <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
                       <span className="truncate">{kpi.name}</span>
                     </span>
-                    <span className="shrink-0" title={`${kpi.formula} — ${kpi.description}`}>
+                    <span className="hidden shrink-0 sm:inline-flex" title={`${kpi.formula} — ${kpi.description}`}>
                       <Info className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                     </span>
                   </div>
 
-                  <div className="mt-3 truncate text-2xl font-semibold leading-none tracking-tight text-[var(--text-primary)]">
+                  <div className="mt-2.5 truncate text-lg font-semibold leading-none tracking-tight text-[var(--text-primary)] sm:mt-3 sm:text-2xl">
                     <AnimatedMetricValue metric={kpi} currency={currency} />
                   </div>
 
