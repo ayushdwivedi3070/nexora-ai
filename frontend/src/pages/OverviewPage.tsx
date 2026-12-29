@@ -242,24 +242,26 @@ export function OverviewPage() {
             })}
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
-            <Card className="p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
+          <div className="grid min-w-0 gap-4 sm:gap-5 lg:grid-cols-2">
+            <Card className="min-w-0 max-w-full overflow-hidden p-4 sm:p-5">
+              <div className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
                   <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                     01 / Time Series
                   </span>
-                  <h3 className="mt-0.5 text-sm font-medium">Revenue Trend ({dash.dataset_name})</h3>
+                  <h3 className="mt-0.5 truncate text-sm font-medium">
+                    Revenue Trend ({dash.dataset_name})
+                  </h3>
                 </div>
                 <Link
                   to="/analytics"
-                  className="inline-flex items-center gap-1 text-xs text-[var(--accent-primary)] hover:underline"
+                  className="inline-flex shrink-0 items-center gap-1 text-xs text-[var(--accent-primary)] hover:underline"
                 >
                   Analytics <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               {dash.time_series.length > 0 ? (
-                <div className="h-64 w-full">
+                <div className="h-56 w-full min-w-0 overflow-hidden sm:h-64">
                   {(() => {
                     const useNet =
                       dash.time_series.every((pt) => pt.gross_revenue === undefined) &&
@@ -269,6 +271,7 @@ export function OverviewPage() {
                     return (
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart
+                          margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
                           data={dash.time_series.map((pt) => ({
                             ...pt,
                             [seriesKey]:
@@ -284,8 +287,15 @@ export function OverviewPage() {
                               <stop offset="95%" stopColor={accentColors.start} stopOpacity={0.02} />
                             </linearGradient>
                           </defs>
-                          <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
-                          <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                          <XAxis
+                            dataKey="date"
+                            tick={{ fontSize: 9, fill: "var(--text-muted)" }}
+                            minTickGap={18}
+                          />
+                          <YAxis
+                            width={52}
+                            tick={{ fontSize: 9, fill: "var(--text-muted)" }}
+                          />
                           <Tooltip
                             contentStyle={{
                               backgroundColor: "var(--bg-surface)",
@@ -313,17 +323,17 @@ export function OverviewPage() {
               )}
             </Card>
 
-            <Card className="p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
+            <Card className="min-w-0 max-w-full overflow-hidden p-4 sm:p-5">
+              <div className="mb-4 flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
                   <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                     02 / Breakdown
                   </span>
-                  <h3 className="mt-0.5 text-sm font-medium">Sales by Category</h3>
+                  <h3 className="mt-0.5 truncate text-sm font-medium">Sales by Category</h3>
                 </div>
               </div>
               {dash.by_category.length > 0 ? (
-                <div className="h-64 w-full">
+                <div className="h-56 w-full min-w-0 overflow-hidden sm:h-64">
                   {(() => {
                     const useNet =
                       dash.by_category.every((pt) => pt.gross_revenue === null) &&
@@ -333,6 +343,7 @@ export function OverviewPage() {
                     return (
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
+                          margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
                           data={dash.by_category.map((pt) => ({
                             ...pt,
                             [barKey]:
@@ -342,8 +353,16 @@ export function OverviewPage() {
                           }))}
                         >
                           <CartesianGrid strokeDasharray="2 4" stroke="var(--border-subtle)" />
-                          <XAxis dataKey="dimension" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
-                          <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                          <XAxis
+                            dataKey="dimension"
+                            tick={{ fontSize: 9, fill: "var(--text-muted)" }}
+                            interval={0}
+                            tickFormatter={(v: string) => (String(v).length > 10 ? `${String(v).slice(0, 9)}…` : String(v))}
+                          />
+                          <YAxis
+                            width={52}
+                            tick={{ fontSize: 9, fill: "var(--text-muted)" }}
+                          />
                           <Tooltip
                             contentStyle={{
                               backgroundColor: "var(--bg-surface)",

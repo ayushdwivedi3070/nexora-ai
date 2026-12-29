@@ -56,7 +56,7 @@ export function Card({
   return (
     <div
       style={{ borderRadius: "var(--ui-radius, 0.5rem)", ...style }}
-      className={`border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors duration-150 ${className}`}
+      className={`min-w-0 max-w-full overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors duration-150 ${className}`}
     >
       {children}
     </div>

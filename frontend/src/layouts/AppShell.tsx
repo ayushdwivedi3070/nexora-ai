@@ -414,7 +414,7 @@ export function AppShell() {
         {/* Clean top breathing room on mobile (no logo header bar) + bottom nav clearance */}
         <main
           key={location.pathname}
-          className="animate-page-enter safe-top mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pb-24 sm:pt-7 lg:p-8 lg:pb-8"
+          className="animate-page-enter safe-top mx-auto w-full min-w-0 max-w-7xl flex-1 overflow-x-clip px-4 pb-24 pt-6 sm:px-6 sm:pb-24 sm:pt-7 lg:p-8 lg:pb-8"
         >
           <Outlet />
         </main>

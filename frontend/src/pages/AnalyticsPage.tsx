@@ -210,26 +210,26 @@ export function AnalyticsPage() {
             ))}
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="p-5">
+          <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2">
+            <Card className="min-w-0 max-w-full overflow-hidden p-4 sm:p-5">
               <div className="mb-3">
                 <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                   01 / Time Series
                 </span>
-                <h3 className="mt-0.5 text-sm font-medium">Revenue Trend</h3>
+                <h3 className="mt-0.5 truncate text-sm font-medium">Revenue Trend</h3>
               </div>
-              <div className="h-64 w-full">
+              <div className="h-56 w-full min-w-0 overflow-hidden sm:h-64">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={dash.time_series}>
+                  <LineChart margin={{ top: 8, right: 8, left: -12, bottom: 0 }} data={dash.time_series}>
                     <CartesianGrid strokeDasharray="2 4" stroke="var(--border-subtle)" />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
-                    <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                    <XAxis dataKey="date" tick={{ fontSize: 9, fill: "var(--text-muted)" }} minTickGap={18} />
+                    <YAxis width={52} tick={{ fontSize: 9, fill: "var(--text-muted)" }} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "var(--bg-surface)",
                         borderColor: "var(--border-strong)",
                         color: "var(--text-primary)",
-                        borderRadius: "2px",
+                        borderRadius: "10px",
                         fontSize: "11px",
                       }}
                     />
@@ -244,14 +244,14 @@ export function AnalyticsPage() {
               </div>
             </Card>
 
-            <Card className="p-5">
+            <Card className="min-w-0 max-w-full overflow-hidden p-4 sm:p-5">
               <div className="mb-3">
                 <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                   02 / Segment Breakdown
                 </span>
-                <h3 className="mt-0.5 text-sm font-medium">Top Products / Categories</h3>
+                <h3 className="mt-0.5 truncate text-sm font-medium">Top Products / Categories</h3>
               </div>
-              <div className="h-64 w-full">
+              <div className="h-56 w-full min-w-0 overflow-hidden sm:h-64">
                 {(() => {
                   const barData = domain === "product" ? dash.top_products : dash.by_category;
                   const useNet =
@@ -259,16 +259,21 @@ export function AnalyticsPage() {
                     barData.some((pt) => pt.net_revenue !== null);
                   return (
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={barData}>
+                      <BarChart margin={{ top: 8, right: 8, left: -12, bottom: 0 }} data={barData}>
                         <CartesianGrid strokeDasharray="2 4" stroke="var(--border-subtle)" />
-                        <XAxis dataKey="dimension" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
-                        <YAxis tick={{ fontSize: 10, fill: "var(--text-muted)" }} />
+                        <XAxis
+                          dataKey="dimension"
+                          tick={{ fontSize: 9, fill: "var(--text-muted)" }}
+                          interval={0}
+                          tickFormatter={(v: string) => (String(v).length > 10 ? `${String(v).slice(0, 9)}…` : String(v))}
+                        />
+                        <YAxis width={52} tick={{ fontSize: 9, fill: "var(--text-muted)" }} />
                         <Tooltip
                           contentStyle={{
                             backgroundColor: "var(--bg-surface)",
                             borderColor: "var(--border-strong)",
                             color: "var(--text-primary)",
-                            borderRadius: "2px",
+                            borderRadius: "10px",
                             fontSize: "11px",
                           }}
                         />
@@ -276,7 +281,7 @@ export function AnalyticsPage() {
                           dataKey={useNet ? "net_revenue" : "gross_revenue"}
                           name={useNet ? "Net Revenue ($)" : "Gross Revenue ($)"}
                           fill={accentColors.start}
-                          radius={[2, 2, 0, 0]}
+                          radius={[6, 6, 0, 0]}
                         />
                       </BarChart>
                     </ResponsiveContainer>
