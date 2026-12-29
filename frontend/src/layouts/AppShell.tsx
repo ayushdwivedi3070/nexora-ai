@@ -16,6 +16,7 @@ import { api } from "../services/api";
 import type { AccessRequestOut } from "../types/platform";
 import { NAV_ITEMS, type NavItem } from "./navigation";
 import { Badge } from "../components/ui/Primitives";
+import { isNativeMobileApp } from "../utils/platform";
 import { NexoraLogoMark } from "../pages/HomePage";
 
 const MOBILE_PRIMARY_ORDER = [
@@ -96,7 +97,10 @@ export function AppShell() {
 
   const openAlerts = alerts.filter((a) => a.status === "open");
   const totalNotifCount = openAlerts.length + pendingReqs.length;
-  const visibleNav = NAV_ITEMS.filter((item) => hasPermission(item.permission));
+  const isMobileApp = isNativeMobileApp();
+  const visibleNav = NAV_ITEMS.filter(
+    (item) => hasPermission(item.permission) && !(isMobileApp && item.id === "appearance")
+  );
   const currentNav = NAV_ITEMS.find((item) => location.pathname.startsWith(item.path));
 
   // Build smart 4-tab + "More" bottom navigation bar for mobile app experience

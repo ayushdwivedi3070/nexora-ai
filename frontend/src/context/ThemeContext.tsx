@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { api } from "../services/api";
+import { isNativeMobileApp } from "../utils/platform";
 
 export type ThemeMode = "light" | "dark";
 export type AccentPreset =
@@ -192,7 +193,21 @@ function getContrastForeground(hex: string): string {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const isMobileApp = isNativeMobileApp();
   const [prefs, setPrefs] = useState<UiPreferences>(() => {
+    if (isMobileApp) {
+      let savedTheme: ThemeMode = DEFAULT_PREFS.theme;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as Partial<UiPreferences>;
+          if (parsed.theme === "dark" || parsed.theme === "light") savedTheme = parsed.theme;
+        }
+      } catch {
+        // ignore invalid storage
+      }
+      return { ...DEFAULT_PREFS, theme: savedTheme };
+    }
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -218,7 +233,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const suppressSaveRef = useRef(false);
 
   const scheduleRemoteSave = useCallback((nextPrefs: UiPreferences, nextWallpaper: string) => {
-    if (!canPersistRef.current || suppressSaveRef.current) return;
+    if (isMobileApp || !canPersistRef.current || suppressSaveRef.current) return;
     if (saveTimerRef.current) {
       window.clearTimeout(saveTimerRef.current);
     }
@@ -230,7 +245,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         })
         .catch(() => undefined);
     }, 350);
-  }, []);
+  }, [isMobileApp]);
 
   const setWallpaperUrl = (dataUrl: string) => {
     setWallpaperUrlState(dataUrl);
@@ -248,6 +263,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const applyRemoteAppearance = useCallback(
     (remotePrefs: Partial<UiPreferences> | null, remoteWallpaper: string | null) => {
+      // Mobile app stays locked on the default HelloBonsai palette (sync is Website <-> Desktop only)
+      if (isMobileApp) return;
       suppressSaveRef.current = true;
       if (remotePrefs && typeof remotePrefs === "object") {
         setPrefs((prev) => {
@@ -274,7 +291,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         suppressSaveRef.current = false;
       }, 80);
     },
-    []
+    [isMobileApp]
   );
 
   const setCanPersistRemote = useCallback((canPersist: boolean) => {
@@ -287,7 +304,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.classList.toggle("dark", isDark);
     root.classList.toggle("no-animations", !prefs.animations);
 
-    if (prefs.accent === "custom") {
+    const activeAccent: AccentPreset = isMobileApp ? "bonsai" : prefs.accent;
+    const activeBg: SystemBgPreset = isMobileApp ? "default" : prefs.systemBg;
+    const activeSidebar: SidebarStyle = isMobileApp ? "black" : prefs.sidebarStyle;
+    const activeRadius: RadiusStyle = isMobileApp ? "rounded" : prefs.radius;
+    const activeFont: FontStyle = isMobileApp ? "geist" : prefs.font;
+
+    if (activeAccent === "custom") {
       root.style.setProperty("--accent-primary", prefs.customAccentStart);
       root.style.setProperty("--accent-brand", prefs.customAccentStart);
       root.style.setProperty("--accent-primary-hover", prefs.customAccentEnd);
@@ -299,7 +322,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         sameColor ? "none" : `linear-gradient(135deg, ${prefs.customAccentStart}, ${prefs.customAccentEnd})`
       );
     } else {
-      const accent = ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai;
+      const accent = ACCENT_PRESETS[activeAccent] ?? ACCENT_PRESETS.bonsai;
       const primary = isDark ? accent.primary : accent.lightPrimary;
       const hover = isDark ? accent.hover : accent.lightHover;
       root.style.setProperty("--accent-primary", primary);
@@ -310,11 +333,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.setProperty("--accent-gradient", "none");
     }
 
-    if (prefs.systemBg === "custom") {
+    if (activeBg === "custom") {
       root.style.setProperty("--bg-app", prefs.customBgColor);
       root.style.setProperty("--bg-app-image", "none");
       root.style.setProperty("--bg-surface", prefs.customSurfaceColor);
-    } else if (prefs.systemBg === "wallpaper" && wallpaperUrl) {
+    } else if (activeBg === "wallpaper" && wallpaperUrl) {
       root.style.removeProperty("--bg-app");
       root.style.removeProperty("--bg-surface");
       const scrim = isDark
@@ -326,17 +349,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       );
     } else {
       root.style.removeProperty("--bg-surface");
-      const presetKey = prefs.systemBg === "wallpaper" ? "default" : prefs.systemBg;
+      const presetKey = activeBg === "wallpaper" ? "default" : activeBg;
       const bgPreset = SYSTEM_BG_PRESETS[presetKey] ?? SYSTEM_BG_PRESETS.default;
       root.style.setProperty("--bg-app", isDark ? bgPreset.darkColor : bgPreset.lightColor);
       root.style.setProperty("--bg-app-image", "none");
     }
 
-    if (prefs.sidebarStyle === "custom") {
+    if (activeSidebar === "custom") {
       root.style.setProperty("--bg-sidebar", prefs.customSidebarColor);
       root.style.setProperty("--bg-sidebar-hover", "rgba(255,255,255,0.08)");
     } else {
-      const sb = SIDEBAR_PRESETS[prefs.sidebarStyle] ?? SIDEBAR_PRESETS.black;
+      const sb = SIDEBAR_PRESETS[activeSidebar] ?? SIDEBAR_PRESETS.black;
       root.style.setProperty("--bg-sidebar", sb.bg);
       root.style.setProperty("--bg-sidebar-hover", sb.hover);
     }
@@ -346,7 +369,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       rounded: "0.5rem",
       pill: "0.875rem",
     };
-    root.style.setProperty("--ui-radius", radiusMap[prefs.radius] ?? "0.5rem");
+    root.style.setProperty("--ui-radius", radiusMap[activeRadius] ?? "0.5rem");
 
     const fontMap: Record<FontStyle, string> = {
       geist: '"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
@@ -354,10 +377,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       system: 'system-ui, -apple-system, "Segoe UI", sans-serif',
       mono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     };
-    root.style.setProperty("--ui-font", fontMap[prefs.font] ?? fontMap.geist);
+    root.style.setProperty("--ui-font", fontMap[activeFont] ?? fontMap.geist);
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-  }, [prefs, wallpaperUrl]);
+  }, [prefs, wallpaperUrl, isMobileApp]);
 
   const toggleTheme = () =>
     setPrefs((prev) => {
@@ -385,16 +408,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const isDark = prefs.theme === "dark";
+  const effectiveAccent: AccentPreset = isMobileApp ? "bonsai" : prefs.accent;
   const accentColors =
-    prefs.accent === "custom"
+    effectiveAccent === "custom"
       ? { start: prefs.customAccentStart, end: prefs.customAccentEnd }
       : {
           start: isDark
-            ? (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).primary
-            : (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).lightPrimary,
+            ? (ACCENT_PRESETS[effectiveAccent] ?? ACCENT_PRESETS.bonsai).primary
+            : (ACCENT_PRESETS[effectiveAccent] ?? ACCENT_PRESETS.bonsai).lightPrimary,
           end: isDark
-            ? (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).end
-            : (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).lightPrimary,
+            ? (ACCENT_PRESETS[effectiveAccent] ?? ACCENT_PRESETS.bonsai).end
+            : (ACCENT_PRESETS[effectiveAccent] ?? ACCENT_PRESETS.bonsai).lightPrimary,
         };
 
   return (

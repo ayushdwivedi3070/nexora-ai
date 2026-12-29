@@ -224,9 +224,13 @@ export function App() {
           <Route
             path="appearance"
             element={
-              <RequirePermission permission="admin:manage">
-                <AppearancePage />
-              </RequirePermission>
+              isNativeMobileApp() ? (
+                <Navigate to="/overview" replace />
+              ) : (
+                <RequirePermission permission="admin:manage">
+                  <AppearancePage />
+                </RequirePermission>
+              )
             }
           />
           <Route
