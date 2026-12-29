@@ -187,27 +187,39 @@ export function AnalyticsPage() {
         />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {dash.kpis.map((k) => (
-              <Card key={k.metric_key} className="p-4">
-                <div className="text-xs font-medium text-[var(--text-muted)]">{k.name}</div>
-                <div className="mt-1.5 text-xl font-semibold">
-                  {k.status === "available" && k.value !== null
-                    ? k.unit === "currency"
-                      ? `$${k.value.toLocaleString()}`
-                      : k.unit === "percent"
-                        ? `${k.value}%`
-                        : k.value.toLocaleString()
-                    : "Unavailable"}
-                </div>
-                {k.change_pct !== null && (
-                  <Badge tone={k.change_pct >= 0 ? "success" : "danger"}>
-                    {k.change_pct >= 0 ? "+" : ""}
-                    {k.change_pct}% vs prior
-                  </Badge>
-                )}
-              </Card>
-            ))}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {dash.kpis.map((k) => {
+              const valStr =
+                k.status === "available" && k.value !== null
+                  ? k.unit === "currency"
+                    ? `$${k.value.toLocaleString()}`
+                    : k.unit === "percent"
+                      ? `${k.value}%`
+                      : k.value.toLocaleString()
+                  : "Unavailable";
+              const sizeClass =
+                valStr.length >= 14
+                  ? "text-[14px] sm:text-lg"
+                  : valStr.length >= 11
+                    ? "text-[16px] sm:text-xl"
+                    : "text-lg sm:text-xl";
+              return (
+                <Card key={k.metric_key} className="min-w-0 p-3.5 sm:p-4">
+                  <div className="text-[11px] font-medium leading-tight text-[var(--text-muted)] sm:text-xs">{k.name}</div>
+                  <div className={`mt-1.5 break-words font-semibold leading-tight tabular-nums ${sizeClass}`}>
+                    {valStr}
+                  </div>
+                  {k.change_pct !== null && (
+                    <div className="mt-1.5">
+                      <Badge tone={k.change_pct >= 0 ? "success" : "danger"}>
+                        {k.change_pct >= 0 ? "+" : ""}
+                        {k.change_pct}% vs prior
+                      </Badge>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
           </div>
 
           <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2">

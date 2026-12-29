@@ -329,7 +329,7 @@ export function CustomerSegmentationView({
         </Card>
         <Card className="p-4">
           <div className="text-[11px] text-[var(--text-muted)]">Top Segment</div>
-          <div className="mt-1 truncate text-xl font-medium">{data.segments[0]?.name ?? "—"}</div>
+          <div className="mt-1 break-words text-base font-medium leading-tight sm:text-xl">{data.segments[0]?.name ?? "—"}</div>
           <p className="mt-1 text-[11px] text-[var(--text-muted)]">
             {data.segments[0]?.share ?? 0}% of total revenue
           </p>

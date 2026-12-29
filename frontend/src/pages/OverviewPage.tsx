@@ -73,9 +73,25 @@ function AnimatedMetricValue({
   }, [target]);
 
   if (target === null) {
-    return <span className="text-base font-normal text-[var(--text-muted)]">Unavailable</span>;
+    return <span className="text-sm font-normal text-[var(--text-muted)] sm:text-base">Unavailable</span>;
   }
-  return <span className="tabular-nums">{formatMetricDisplay(display, metric.unit, currency)}</span>;
+  const finalText = formatMetricDisplay(target, metric.unit, currency);
+  const currentText = formatMetricDisplay(display, metric.unit, currency);
+  const len = finalText.length;
+  const sizeClass =
+    len >= 15
+      ? "text-[13px] sm:text-[18px] xl:text-xl"
+      : len >= 12
+        ? "text-[15px] sm:text-[20px] xl:text-[22px]"
+        : "text-xl sm:text-2xl";
+  return (
+    <span
+      title={finalText}
+      className={`block whitespace-normal break-words font-semibold leading-tight tracking-tight tabular-nums ${sizeClass}`}
+    >
+      {currentText}
+    </span>
+  );
 }
 
 function getKpiIcon(key: string) {
@@ -212,19 +228,19 @@ export function OverviewPage() {
                 <div
                   key={kpi.metric_key}
                   style={{ animationDelay: `${idx * 30}ms` }}
-                  className="animate-card-enter min-w-0 bg-[var(--bg-surface)] p-4 transition-colors hover:bg-[var(--bg-surface-muted)]/60 sm:p-5"
+                  className="animate-card-enter min-w-0 bg-[var(--bg-surface)] p-3.5 transition-colors hover:bg-[var(--bg-surface-muted)]/60 sm:p-5"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-tech flex min-w-0 items-center gap-1.5 truncate text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
-                      <span className="truncate">{kpi.name}</span>
+                  <div className="flex items-start justify-between gap-1.5">
+                    <span className="font-mono-tech flex min-w-0 items-start gap-1.5 text-[10px] font-medium uppercase leading-tight tracking-[0.06em] text-[var(--text-muted)]">
+                      <Icon className="mt-[1px] h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+                      <span className="break-words">{kpi.name}</span>
                     </span>
                     <span className="hidden shrink-0 sm:inline-flex" title={`${kpi.formula} — ${kpi.description}`}>
                       <Info className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                     </span>
                   </div>
 
-                  <div className="mt-2.5 truncate text-lg font-semibold leading-none tracking-tight text-[var(--text-primary)] sm:mt-3 sm:text-2xl">
+                  <div className="mt-2.5 min-w-0 text-[var(--text-primary)] sm:mt-3">
                     <AnimatedMetricValue metric={kpi} currency={currency} />
                   </div>
 

@@ -326,7 +326,7 @@ export function ProductDemandDashboard({
             </div>
             <div className="min-w-0">
               <div className="text-[11px] text-[var(--text-muted)]">{computed.salesLabel}</div>
-              <div className="mt-0.5 truncate text-2xl font-medium leading-none tabular-nums">
+              <div className="mt-0.5 break-words text-lg font-medium leading-tight tabular-nums sm:text-2xl">
                 {formatMetricDisplay(computed.totalSales, "currency", currency)}
               </div>
             </div>
@@ -362,7 +362,7 @@ export function ProductDemandDashboard({
             </div>
             <div className="min-w-0">
               <div className="text-[11px] text-[var(--text-muted)]">Total Orders</div>
-              <div className="mt-0.5 truncate text-2xl font-medium leading-none tabular-nums">
+              <div className="mt-0.5 break-words text-lg font-medium leading-tight tabular-nums sm:text-2xl">
                 {Math.round(computed.totalOrders).toLocaleString()}
               </div>
             </div>
@@ -398,7 +398,7 @@ export function ProductDemandDashboard({
             </div>
             <div className="min-w-0">
               <div className="text-[11px] text-[var(--text-muted)]">Demand Forecast (Next {computed.periodUnit})</div>
-              <div className="mt-0.5 truncate text-2xl font-medium leading-none tabular-nums">
+              <div className="mt-0.5 break-words text-lg font-medium leading-tight tabular-nums sm:text-2xl">
                 {computed.next1Units.toLocaleString()} units
               </div>
             </div>
@@ -419,7 +419,7 @@ export function ProductDemandDashboard({
               <div className="text-[11px] text-[var(--text-muted)]">
                 Forecasted (Next 3 {computed.periodUnit}s)
               </div>
-              <div className="mt-0.5 truncate text-2xl font-medium leading-none tabular-nums">
+              <div className="mt-0.5 break-words text-lg font-medium leading-tight tabular-nums sm:text-2xl">
                 {computed.next3Units.toLocaleString()} units
               </div>
             </div>

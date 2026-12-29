@@ -399,7 +399,7 @@ export function CustomerSegmentsDashboard({
               <Wallet className="h-4 w-4 text-amber-500" />
             </div>
             <div className="min-w-0">
-              <div className="truncate text-2xl font-medium leading-none tabular-nums">
+              <div className="break-words text-lg font-medium leading-tight tabular-nums sm:text-2xl">
                 {formatMetricDisplay(computed.totalRevenue, "currency", currency)}
               </div>
               <div className="mt-1 text-[11px] text-[var(--text-muted)]">Revenue from Segments</div>
