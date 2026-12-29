@@ -75,6 +75,10 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    api.warmup();
+  }, []);
+
+  useEffect(() => {
     if (mode !== "employee") return;
     void api
       .listPublicOrganizations()

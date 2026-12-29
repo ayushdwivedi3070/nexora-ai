@@ -57,7 +57,25 @@ export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
 }
 
+const GET_CACHE = new Map<string, { data: unknown; ts: number }>();
+const INFLIGHT_GET = new Map<string, Promise<unknown>>();
+const DEFAULT_GET_TTL_MS = 60_000;
+const FX_GET_TTL_MS = 900_000;
+
+function clearReadCache(keepFx = true): void {
+  if (!keepFx) {
+    GET_CACHE.clear();
+    return;
+  }
+  for (const key of Array.from(GET_CACHE.keys())) {
+    if (!key.endsWith(":/analytics/exchange-rates")) {
+      GET_CACHE.delete(key);
+    }
+  }
+}
+
 export function setStoredToken(token: string | null): void {
+  clearReadCache(false);
   if (token) {
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
   } else {
@@ -66,38 +84,75 @@ export function setStoredToken(token: string | null): void {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const method = (init.method || "GET").toUpperCase();
   const token = getStoredToken();
-  const headers = new Headers(init.headers);
-  if (!headers.has("Content-Type") && init.body) {
-    headers.set("Content-Type", "application/json");
-  }
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+  const cacheKey = `${token ? token.slice(-16) : "anon"}:${path}`;
+
+  if (method === "GET") {
+    const ttl = path.startsWith("/analytics/exchange-rates") ? FX_GET_TTL_MS : DEFAULT_GET_TTL_MS;
+    const hit = GET_CACHE.get(cacheKey);
+    if (hit && Date.now() - hit.ts < ttl) {
+      return hit.data as T;
+    }
+    const pending = INFLIGHT_GET.get(cacheKey);
+    if (pending) {
+      return pending as Promise<T>;
+    }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers,
-  });
+  const run = async (): Promise<T> => {
+    const headers = new Headers(init.headers);
+    if (!headers.has("Content-Type") && init.body) {
+      headers.set("Content-Type", "application/json");
+    }
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
 
-  if (res.status === 204) {
-    return undefined as T;
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+    });
+
+    if (res.status === 204) {
+      if (method !== "GET") clearReadCache();
+      return undefined as T;
+    }
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = data?.error;
+      throw new ApiError(
+        res.status,
+        err?.code || "HTTP_ERROR",
+        err?.message || `Request failed with status ${res.status}`,
+        err?.request_id
+      );
+    }
+
+    if (method === "GET") {
+      GET_CACHE.set(cacheKey, { data, ts: Date.now() });
+    } else {
+      clearReadCache();
+    }
+    return data as T;
+  };
+
+  if (method === "GET") {
+    const promise = run().finally(() => {
+      INFLIGHT_GET.delete(cacheKey);
+    });
+    INFLIGHT_GET.set(cacheKey, promise);
+    return promise;
   }
 
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const err = data?.error;
-    throw new ApiError(
-      res.status,
-      err?.code || "HTTP_ERROR",
-      err?.message || `Request failed with status ${res.status}`,
-      err?.request_id
-    );
-  }
-  return data as T;
+  return run();
 }
 
 export const api = {
+  warmup: () => {
+    void fetch(`${API_BASE}/health`).catch(() => undefined);
+  },
   health: () => request<HealthResponse>("/health"),
 
   register: (payload: {
