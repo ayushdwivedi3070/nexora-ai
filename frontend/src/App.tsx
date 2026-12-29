@@ -1,32 +1,75 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import { AppShell } from "./layouts/AppShell";
-import { AdministrationPage } from "./pages/AdministrationPage";
-import { AnalyticsPage } from "./pages/AnalyticsPage";
-import { AppearancePage } from "./pages/AppearancePage";
-import { CopilotPage } from "./pages/CopilotPage";
-import { DataEngineeringPage } from "./pages/DataEngineeringPage";
-import { DataSourcesPage } from "./pages/DataSourcesPage";
-import { GovernancePage } from "./pages/GovernancePage";
 import { HomePage } from "./pages/HomePage";
-import { InvestigationsPage } from "./pages/InvestigationsPage";
 import { LoginPage } from "./pages/LoginPage";
-import { MlCenterPage } from "./pages/MlCenterPage";
-import { MonitoringPage } from "./pages/MonitoringPage";
 import { OverviewPage } from "./pages/OverviewPage";
-import { RecommendationsPage } from "./pages/RecommendationsPage";
-import { ReportsPage } from "./pages/ReportsPage";
-import { SimulationsPage } from "./pages/SimulationsPage";
 import { NotFoundPage, UnauthorizedPage } from "./pages/StatusPages";
 import { Skeleton } from "./components/ui/Primitives";
 import { isNativeMobileApp } from "./utils/platform";
+
+// Code-split heavier routes so initial app launch stays ultra-fast
+const AdministrationPage = lazy(() =>
+  import("./pages/AdministrationPage").then((m) => ({ default: m.AdministrationPage }))
+);
+const AnalyticsPage = lazy(() =>
+  import("./pages/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage }))
+);
+const AppearancePage = lazy(() =>
+  import("./pages/AppearancePage").then((m) => ({ default: m.AppearancePage }))
+);
+const CopilotPage = lazy(() =>
+  import("./pages/CopilotPage").then((m) => ({ default: m.CopilotPage }))
+);
+const DataEngineeringPage = lazy(() =>
+  import("./pages/DataEngineeringPage").then((m) => ({ default: m.DataEngineeringPage }))
+);
+const DataSourcesPage = lazy(() =>
+  import("./pages/DataSourcesPage").then((m) => ({ default: m.DataSourcesPage }))
+);
+const GovernancePage = lazy(() =>
+  import("./pages/GovernancePage").then((m) => ({ default: m.GovernancePage }))
+);
+const InvestigationsPage = lazy(() =>
+  import("./pages/InvestigationsPage").then((m) => ({ default: m.InvestigationsPage }))
+);
+const MlCenterPage = lazy(() =>
+  import("./pages/MlCenterPage").then((m) => ({ default: m.MlCenterPage }))
+);
+const MonitoringPage = lazy(() =>
+  import("./pages/MonitoringPage").then((m) => ({ default: m.MonitoringPage }))
+);
+const RecommendationsPage = lazy(() =>
+  import("./pages/RecommendationsPage").then((m) => ({ default: m.RecommendationsPage }))
+);
+const ReportsPage = lazy(() =>
+  import("./pages/ReportsPage").then((m) => ({ default: m.ReportsPage }))
+);
+const SimulationsPage = lazy(() =>
+  import("./pages/SimulationsPage").then((m) => ({ default: m.SimulationsPage }))
+);
+
+function PageFallback() {
+  return (
+    <div className="space-y-4">
+      <Skeleton className="h-7 w-40" />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Skeleton className="h-24" />
+        <Skeleton className="h-24" />
+        <Skeleton className="h-24" />
+        <Skeleton className="h-24" />
+      </div>
+      <Skeleton className="h-60 w-full" />
+    </div>
+  );
+}
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { loading, auth } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-8">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] p-8">
         <div className="w-full max-w-md space-y-3">
           <Skeleton className="h-8 w-48" />
           <Skeleton className="h-24 w-full" />
@@ -51,7 +94,7 @@ function RequirePermission({
   if (!hasPermission(permission)) {
     return <UnauthorizedPage />;
   }
-  return <>{children}</>;
+  return <Suspense fallback={<PageFallback />}>{children}</Suspense>;
 }
 
 function PublicLanding() {

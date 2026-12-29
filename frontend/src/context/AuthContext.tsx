@@ -1,6 +1,48 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, getStoredToken, setStoredToken } from "../services/api";
+import { api, ApiError, getStoredToken, setStoredToken } from "../services/api";
 import type { AuthContextData, Workspace } from "../types/platform";
+
+const AUTH_CACHE_KEY = "nexora_auth_cache_v1";
+
+function readCachedAuth(): AuthContextData | null {
+  try {
+    if (!getStoredToken()) return null;
+    const raw = localStorage.getItem(AUTH_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AuthContextData;
+    if (parsed?.user?.id && parsed?.organization?.id && Array.isArray(parsed.workspaces)) {
+      return parsed;
+    }
+  } catch {
+    // ignore corrupt cache
+  }
+  return null;
+}
+
+function writeCachedAuth(ctx: AuthContextData | null): void {
+  try {
+    if (ctx) {
+      localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(ctx));
+    } else {
+      localStorage.removeItem(AUTH_CACHE_KEY);
+    }
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function clearDashboardCaches(): void {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith("nexora_dash_cache_")) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 interface AuthState {
   loading: boolean;
@@ -23,12 +65,19 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [loading, setLoading] = useState(true);
-  const [auth, setAuth] = useState<AuthContextData | null>(null);
-  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("");
+  const initialCached = readCachedAuth();
+  const hasToken = Boolean(getStoredToken());
+
+  // 0ms instant launch: never block UI if we have a cached session OR no token
+  const [auth, setAuth] = useState<AuthContextData | null>(initialCached);
+  const [loading, setLoading] = useState<boolean>(hasToken && !initialCached);
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(
+    initialCached?.workspaces[0]?.id ?? ""
+  );
 
   const applyContext = useCallback((ctx: AuthContextData) => {
     setAuth(ctx);
+    writeCachedAuth(ctx);
     setActiveWorkspaceId((prev) => {
       if (prev && ctx.workspaces.some((w) => w.id === prev)) {
         return prev;
@@ -41,15 +90,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const token = getStoredToken();
     if (!token) {
       setAuth(null);
+      writeCachedAuth(null);
       setLoading(false);
       return;
     }
     try {
       const ctx = await api.me();
       applyContext(ctx);
-    } catch {
-      setStoredToken(null);
-      setAuth(null);
+    } catch (err) {
+      // Only sign out if the backend explicitly rejected the session token
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        setStoredToken(null);
+        setAuth(null);
+        writeCachedAuth(null);
+        clearDashboardCaches();
+      }
     } finally {
       setLoading(false);
     }
@@ -80,9 +135,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       await api.logout();
+    } catch {
+      // still clear local session cleanly if offline
     } finally {
       setStoredToken(null);
       setAuth(null);
+      writeCachedAuth(null);
+      clearDashboardCaches();
       setActiveWorkspaceId("");
     }
   };

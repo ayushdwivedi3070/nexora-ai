@@ -107,8 +107,23 @@ export function OverviewPage() {
   const { auth, activeWorkspace } = useAuth();
   const { accentColors } = useTheme();
   const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [dash, setDash] = useState<AnalyticsDashboardOut | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [dash, setDash] = useState<AnalyticsDashboardOut | null>(() => {
+    if (!activeWorkspace) return null;
+    try {
+      const raw = localStorage.getItem(`nexora_dash_cache_${activeWorkspace.id}`);
+      return raw ? (JSON.parse(raw) as AnalyticsDashboardOut) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [loading, setLoading] = useState<boolean>(() => {
+    if (!activeWorkspace) return true;
+    try {
+      return !localStorage.getItem(`nexora_dash_cache_${activeWorkspace.id}`);
+    } catch {
+      return true;
+    }
+  });
   const [error, setError] = useState<string | null>(null);
   const [currencyCode, setCurrencyCode] = useState("SOURCE");
   const [liveRates, setLiveRates] = useState<Record<string, number> | null>(null);
@@ -125,25 +140,46 @@ export function OverviewPage() {
 
   const loadData = useCallback(async () => {
     if (!activeWorkspace) return;
-    setLoading(true);
-    setError(null);
+    const cacheKey = `nexora_dash_cache_${activeWorkspace.id}`;
+    let hasCached = false;
     try {
-      const [h, d, fx] = await Promise.all([
-        api.health(),
-        api.getAnalyticsDashboard({ workspace_id: activeWorkspace.id }),
-        api.getExchangeRates().catch(() => ({
-          base: "USD",
-          status: "unavailable" as const,
-          updated_at: null,
-          rates: { USD: 1 },
-        })),
-      ]);
-      setHealth(h);
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        setDash(JSON.parse(cached) as AnalyticsDashboardOut);
+        setLoading(false);
+        hasCached = true;
+      }
+    } catch {
+      // ignore invalid cache
+    }
+    if (!hasCached) setLoading(true);
+    setError(null);
+
+    // Fetch auxiliary signals independently so dashboard never waits for them
+    void api
+      .health()
+      .then(setHealth)
+      .catch(() => undefined);
+    void api
+      .getExchangeRates()
+      .then((fx) => {
+        setLiveRates(fx.rates);
+        setFxStatus(fx.status);
+      })
+      .catch(() => setFxStatus("unavailable"));
+
+    try {
+      const d = await api.getAnalyticsDashboard({ workspace_id: activeWorkspace.id });
       setDash(d);
-      setLiveRates(fx.rates);
-      setFxStatus(fx.status);
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify(d));
+      } catch {
+        // ignore storage quota errors
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load overview");
+      if (!hasCached) {
+        setError(err instanceof Error ? err.message : "Failed to load overview");
+      }
     } finally {
       setLoading(false);
     }
