@@ -8,6 +8,14 @@ import { Badge, Button, Card, ErrorState, Input, Select, Skeleton } from "../com
 const ROLES = ["Administrator", "Analyst", "Data Engineer", "Executive/Viewer"] as const;
 type AssignableRole = (typeof ROLES)[number];
 
+const ROLE_DETAILS: Record<string, string> = {
+  Owner: "Full platform access, billing/org governance, member approvals, and all workspaces.",
+  Administrator: "Full operational access, member approvals, workspaces, and audit logs.",
+  Analyst: "Analytics, AI & ML (train/predict), AI Copilot, Investigations, Simulations & Reports.",
+  "Data Engineer": "Data Sources, Data Engineering (ETL/cleaning/mapping), Monitoring & Governance.",
+  "Executive/Viewer": "Read-only Overview, Analytics, Reports, Monitoring & Recommendation approvals.",
+};
+
 export function AdministrationPage() {
   const { auth, refresh } = useAuth();
   const [members, setMembers] = useState<MemberOut[]>([]);
@@ -391,7 +399,8 @@ export function AdministrationPage() {
               <tr>
                 <th className="px-5 py-2.5 font-medium">Name</th>
                 <th className="px-5 py-2.5 font-medium">Email</th>
-                <th className="px-5 py-2.5 font-medium">Role</th>
+                <th className="px-5 py-2.5 font-medium">Role &amp; Access Scope</th>
+                <th className="px-5 py-2.5 font-medium">Joined</th>
                 <th className="px-5 py-2.5 font-medium">Status</th>
               </tr>
             </thead>
@@ -422,7 +431,15 @@ export function AdministrationPage() {
                   </td>
                   <td className="px-5 py-3 text-[var(--text-secondary)]">{m.email}</td>
                   <td className="px-5 py-3">
-                    <Badge tone="info">{m.role}</Badge>
+                    <div className="space-y-1">
+                      <Badge tone="info">{m.role}</Badge>
+                      <div className="max-w-xs text-[11px] leading-snug text-[var(--text-muted)]">
+                        {ROLE_DETAILS[m.role] ?? "Workspace member access."}
+                      </div>
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-3 font-mono-tech text-[11px] text-[var(--text-muted)]">
+                    {new Date(m.joined_at).toLocaleDateString()}
                   </td>
                   <td className="px-5 py-3">
                     <Badge tone={m.is_active ? "success" : "danger"}>
