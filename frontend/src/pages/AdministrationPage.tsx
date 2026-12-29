@@ -29,6 +29,11 @@ export function AdministrationPage() {
   const [reqMsg, setReqMsg] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
   const [showReqHistory, setShowReqHistory] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<{ name: string; src: string } | null>(null);
+  const [memberToRemove, setMemberToRemove] = useState<MemberOut | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [reqToReject, setReqToReject] = useState<AccessRequestOut | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
+  const [rejecting, setRejecting] = useState(false);
 
   // Invite form state
   const [inviteEmail, setInviteEmail] = useState("");
@@ -71,19 +76,14 @@ export function AdministrationPage() {
     return () => window.clearTimeout(t);
   }, [reqMsg]);
 
-  const handleDecision = async (req: AccessRequestOut, decision: "approved" | "rejected") => {
+  const handleDecision = async (req: AccessRequestOut, decision: "approved" | "rejected", reviewNote?: string) => {
     setReqMsg(null);
     try {
-      let reviewNote: string | undefined;
-      if (decision === "rejected") {
-        const input = window.prompt("Optional reason for declining this request (leave blank to skip):") ?? "";
-        reviewNote = input.trim() || undefined;
-      }
       const chosenRole = roleOverrides[req.id] ?? (req.requested_role as AssignableRole);
       await api.decideAccessRequest(req.id, {
         decision,
         approved_role: decision === "approved" ? chosenRole : undefined,
-        review_note: reviewNote,
+        review_note: reviewNote?.trim() || undefined,
       });
       setReqMsg({
         tone: "success",
@@ -101,21 +101,37 @@ export function AdministrationPage() {
     }
   };
 
-  const handleRemoveMember = async (m: MemberOut) => {
-    const ok = window.confirm(
-      `Remove ${m.full_name} (${m.email}) from ${auth?.organization.name ?? "this organization"}? Their access and profile data will be removed immediately.`
-    );
-    if (!ok) return;
+  const confirmRejectRequest = async () => {
+    if (!reqToReject) return;
+    setRejecting(true);
+    try {
+      await handleDecision(reqToReject, "rejected", rejectReason);
+      setReqToReject(null);
+      setRejectReason("");
+    } finally {
+      setRejecting(false);
+    }
+  };
+
+  const confirmRemoveMember = async () => {
+    if (!memberToRemove) return;
+    setRemoving(true);
     setReqMsg(null);
     try {
-      await api.removeMember(m.user_id);
-      setReqMsg({ tone: "success", text: `${m.full_name} has been removed and can no longer sign in.` });
+      await api.removeMember(memberToRemove.user_id);
+      setReqMsg({
+        tone: "success",
+        text: `${memberToRemove.full_name} has been removed and can no longer sign in.`,
+      });
+      setMemberToRemove(null);
       await loadData();
     } catch (err) {
       setReqMsg({
         tone: "danger",
         text: err instanceof ApiError ? err.message : "Failed to remove member",
       });
+    } finally {
+      setRemoving(false);
     }
   };
 
@@ -328,7 +344,13 @@ export function AdministrationPage() {
                         <Check className="h-3.5 w-3.5" />
                         Approve
                       </Button>
-                      <Button variant="danger" onClick={() => void handleDecision(req, "rejected")}>
+                      <Button
+                        variant="danger"
+                        onClick={() => {
+                          setReqToReject(req);
+                          setRejectReason("");
+                        }}
+                      >
                         <UserX className="h-3.5 w-3.5" />
                         Reject
                       </Button>
@@ -467,7 +489,7 @@ export function AdministrationPage() {
                   </td>
                   <td className="px-5 py-3 text-right">
                     {m.role !== "Owner" && m.user_id !== auth?.user.id ? (
-                      <Button variant="danger" onClick={() => void handleRemoveMember(m)}>
+                      <Button variant="danger" onClick={() => setMemberToRemove(m)}>
                         <Trash2 className="h-3.5 w-3.5" />
                         Remove
                       </Button>
@@ -513,6 +535,117 @@ export function AdministrationPage() {
           </table>
         </div>
       </Card>
+
+      {/* Custom Remove Member Confirmation Modal */}
+      {memberToRemove && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => !removing && setMemberToRemove(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-panel-in w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {memberToRemove.avatar_data ? (
+                  <img
+                    src={memberToRemove.avatar_data}
+                    alt={memberToRemove.full_name}
+                    className="h-11 w-11 rounded-lg border border-[var(--border-subtle)] object-cover"
+                  />
+                ) : (
+                  <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-red-500/15 text-sm font-semibold text-red-400">
+                    {memberToRemove.full_name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+                <div>
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">Remove Member</h3>
+                  <p className="text-xs text-[var(--text-muted)]">{auth?.organization.name}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={removing}
+                onClick={() => setMemberToRemove(null)}
+                className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-red-500/25 bg-red-500/5 p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Remove <strong className="text-[var(--text-primary)]">{memberToRemove.full_name}</strong> (
+              <span className="font-mono-tech text-[11px]">{memberToRemove.email}</span>)? Their active sessions,{" "}
+              <strong className="text-[var(--text-primary)]">{memberToRemove.role}</strong> membership, and profile
+              data will be deleted immediately and they will no longer be able to sign in.
+            </div>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" disabled={removing} onClick={() => setMemberToRemove(null)}>
+                Cancel
+              </Button>
+              <Button variant="danger" disabled={removing} onClick={() => void confirmRemoveMember()}>
+                <Trash2 className="h-3.5 w-3.5" />
+                {removing ? "Removing..." : "Remove Member"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Custom Reject Access Request Modal */}
+      {reqToReject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => !rejecting && setReqToReject(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-panel-in w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">Decline Access Request</h3>
+                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                  {reqToReject.full_name} ({reqToReject.email})
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={rejecting}
+                onClick={() => setReqToReject(null)}
+                className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="mt-4">
+              <Input
+                label="Reason (Optional)"
+                placeholder="e.g. Not found in company employee directory"
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+              />
+            </div>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="secondary" disabled={rejecting} onClick={() => setReqToReject(null)}>
+                Cancel
+              </Button>
+              <Button variant="danger" disabled={rejecting} onClick={() => void confirmRejectRequest()}>
+                <UserX className="h-3.5 w-3.5" />
+                {rejecting ? "Declining..." : "Decline Request"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Photo Preview Modal */}
       {previewPhoto && (
