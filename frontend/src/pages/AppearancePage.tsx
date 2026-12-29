@@ -21,6 +21,7 @@ export function AppearancePage() {
   const { prefs, accentColors, wallpaperUrl, setWallpaperUrl, updatePrefs, resetPrefs } = useTheme();
   const [tab, setTab] = useState<AppearanceTab>("colors");
   const [autoAdapt, setAutoAdapt] = useState(true);
+  const [wallpaperError, setWallpaperError] = useState<string | null>(null);
 
   const applyWallpaperColors = async (dataUrl: string) => {
     const palette = await extractWallpaperPalette(dataUrl);
@@ -36,8 +37,9 @@ export function AppearancePage() {
   };
 
   const handleWallpaperPick = (file: File) => {
+    setWallpaperError(null);
     if (file.size > 4 * 1024 * 1024) {
-      alert("Please choose an image smaller than 4 MB.");
+      setWallpaperError("Please choose an image smaller than 4 MB.");
       return;
     }
     const reader = new FileReader();
@@ -394,6 +396,15 @@ export function AppearancePage() {
                     />
                     Automatically adapt theme, gradients, sidebar &amp; charts to wallpaper
                   </label>
+
+                  {wallpaperError && (
+                    <div
+                      role="alert"
+                      className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-300"
+                    >
+                      {wallpaperError}
+                    </div>
+                  )}
 
                   {wallpaperUrl && (
                     <div className="flex items-center gap-4 pt-1">
