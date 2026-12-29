@@ -66,14 +66,11 @@ export function AppShell() {
 
   useEffect(() => {
     if (!moreOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setMoreOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
   }, [moreOpen]);
@@ -342,7 +339,7 @@ export function AppShell() {
                   )}
                 </button>
                 {notifOpen && (
-                  <div className="fixed left-4 right-4 top-16 z-50 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
+                  <div className="fixed left-4 right-4 top-16 z-50 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                     <div className="flex items-center justify-between">
                       <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em]">Notifications</span>
                       <Badge tone={totalNotifCount > 0 ? "warning" : "success"}>
@@ -505,130 +502,136 @@ export function AppShell() {
         </div>
       </nav>
 
-      {/* Native Mobile Bottom Sheet — All Sections + Workspace + Account */}
-      {moreOpen && (
+      {/* Always-mounted GPU-composited Bottom Sheet (60/120fps open/close, zero reflow) */}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden ${moreOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+        role="dialog"
+        aria-modal={moreOpen}
+        aria-hidden={!moreOpen}
+        aria-label="All app sections"
+      >
         <div
-          className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="All app sections"
+          onClick={() => setMoreOpen(false)}
+          aria-hidden="true"
+          className={`fixed inset-0 touch-none bg-black/55 transition-opacity duration-200 will-change-[opacity] ${
+            moreOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <div
+          style={{
+            transform: moreOpen ? "translate3d(0, 0, 0)" : "translate3d(0, 100%, 0)",
+          }}
+          className="safe-bottom fixed bottom-0 left-0 right-0 z-10 max-h-[82vh] overflow-y-auto overscroll-contain rounded-t-2xl border-t border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 pb-6 pt-3 transition-transform duration-200 ease-out will-change-transform"
         >
-          <div
-            className="fixed inset-0 bg-black/55"
-            onClick={() => setMoreOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="animate-sheet-up safe-bottom relative z-10 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 pb-6 pt-3 shadow-2xl">
-            {/* Drag Handle */}
-            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
+          {/* Drag Handle */}
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--border-strong)]" aria-hidden="true" />
 
-            {/* Profile Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-              <div className="flex min-w-0 items-center gap-3">
-                {auth?.user.avatar_data ? (
-                  <img
-                    src={auth.user.avatar_data}
-                    alt={auth.user.full_name}
-                    className="aspect-square h-10 w-10 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
-                  />
-                ) : (
-                  <span className="flex aspect-square h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-primary)]">
-                    {auth?.user.full_name.charAt(0).toUpperCase()}
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                    {auth?.user.full_name}
-                  </div>
-                  <div className="font-mono-tech truncate text-[10px] uppercase tracking-[0.12em] text-[var(--accent-primary)]">
-                    {auth?.role} · {auth?.organization.name}
-                  </div>
+          {/* Profile Header */}
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+            <div className="flex min-w-0 items-center gap-3">
+              {auth?.user.avatar_data ? (
+                <img
+                  src={auth.user.avatar_data}
+                  alt={auth.user.full_name}
+                  className="aspect-square h-10 w-10 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
+                />
+              ) : (
+                <span className="flex aspect-square h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-primary)]">
+                  {auth?.user.full_name.charAt(0).toUpperCase()}
+                </span>
+              )}
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                  {auth?.user.full_name}
+                </div>
+                <div className="font-mono-tech truncate text-[10px] uppercase tracking-[0.12em] text-[var(--accent-primary)]">
+                  {auth?.role} · {auth?.organization.name}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setMoreOpen(false)}
-                aria-label="Close menu"
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface-muted)] text-[var(--text-secondary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setMoreOpen(false)}
+              aria-label="Close menu"
+              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--bg-surface-muted)] text-[var(--text-secondary)] active:scale-95"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-            {/* Workspace Switcher */}
-            {auth && auth.workspaces.length > 0 && (
-              <div className="mt-4">
-                <label className="font-mono-tech mb-1.5 block text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                  Active Workspace
-                </label>
-                <select
-                  aria-label="Select workspace"
-                  value={activeWorkspace?.id ?? ""}
-                  onChange={(e) => setActiveWorkspaceId(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
-                >
-                  {auth.workspaces.map((ws) => (
-                    <option key={ws.id} value={ws.id}>
-                      {ws.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {/* All Sections Grid */}
-            <div className="mt-5">
-              <div className="font-mono-tech mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                All Sections
-              </div>
-              <div className="grid grid-cols-3 gap-2.5">
-                {visibleNav.map((item) => {
-                  const Icon = item.icon;
-                  const shortLabel = SHORT_LABELS[item.id] ?? item.label;
-                  const isActive = location.pathname.startsWith(item.path);
-                  return (
-                    <NavLink
-                      key={item.id}
-                      to={item.path}
-                      onClick={() => setMoreOpen(false)}
-                      className={`flex flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3.5 text-center transition-all active:scale-95 ${
-                        isActive
-                          ? "border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 text-[var(--text-primary)]"
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" strokeWidth={isActive ? 2.2 : 1.75} />
-                      <span className="w-full truncate text-[11px] font-medium leading-tight">
-                        {shortLabel}
-                      </span>
-                    </NavLink>
-                  );
-                })}
-              </div>
+          {/* Workspace Switcher */}
+          {auth && auth.workspaces.length > 0 && (
+            <div className="mt-4">
+              <label className="font-mono-tech mb-1.5 block text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                Active Workspace
+              </label>
+              <select
+                aria-label="Select workspace"
+                value={activeWorkspace?.id ?? ""}
+                onChange={(e) => setActiveWorkspaceId(e.target.value)}
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+              >
+                {auth.workspaces.map((ws) => (
+                  <option key={ws.id} value={ws.id}>
+                    {ws.name}
+                  </option>
+                ))}
+              </select>
             </div>
+          )}
 
-            {/* Bottom Actions */}
-            <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] pt-4">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="interactive-press flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] py-2.5 text-xs font-medium text-[var(--text-primary)]"
-              >
-                {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-                <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="interactive-press flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 py-2.5 text-xs font-medium text-red-600 dark:text-red-400"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Sign out</span>
-              </button>
+          {/* All Sections Grid */}
+          <div className="mt-5">
+            <div className="font-mono-tech mb-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              All Sections
+            </div>
+            <div className="grid grid-cols-3 gap-2.5">
+              {visibleNav.map((item) => {
+                const Icon = item.icon;
+                const shortLabel = SHORT_LABELS[item.id] ?? item.label;
+                const isActive = location.pathname.startsWith(item.path);
+                return (
+                  <NavLink
+                    key={item.id}
+                    to={item.path}
+                    onClick={() => setMoreOpen(false)}
+                    className={`flex flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3.5 text-center transition-transform duration-100 active:scale-95 ${
+                      isActive
+                        ? "border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/60 text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Icon className="h-5 w-5" strokeWidth={isActive ? 2.2 : 1.75} />
+                    <span className="w-full truncate text-[11px] font-medium leading-tight">
+                      {shortLabel}
+                    </span>
+                  </NavLink>
+                );
+              })}
             </div>
           </div>
+
+          {/* Bottom Actions */}
+          <div className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[var(--border-subtle)] pt-4">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] py-2.5 text-xs font-medium text-[var(--text-primary)] active:scale-95"
+            >
+              {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+              <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 py-2.5 text-xs font-medium text-red-600 dark:text-red-400 active:scale-95"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

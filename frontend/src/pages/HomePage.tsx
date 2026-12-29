@@ -18,36 +18,8 @@ import {
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 
-function useReveal() {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  return { ref, visible };
-}
-
 function Reveal({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const { ref, visible } = useReveal();
-  return (
-    <div ref={ref} className={`reveal-section ${visible ? "is-visible" : ""} ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 interface StageItem {
@@ -217,27 +189,39 @@ export function HomePage() {
   const { theme, toggleTheme } = useTheme();
   const [activeStage, setActiveStage] = useState(0);
   const [openAcc, setOpenAcc] = useState<number>(0);
-  const [scrollPct, setScrollPct] = useState(0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
       const total = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / total) * 100)));
+      const ratio = Math.min(1, Math.max(0, window.scrollY / total));
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    update();
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const stage = WORKFLOW_STAGES[activeStage];
 
   return (
     <div className="font-display relative min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
-      {/* Top solid primary scroll progress hairline */}
-      <div className="fixed left-0 top-0 z-50 h-[2px] w-full bg-transparent">
+      {/* Zero-rerender GPU scaleX scroll progress hairline */}
+      <div className="pointer-events-none fixed left-0 top-0 z-50 h-[2px] w-full bg-transparent">
         <div
-          className="h-full bg-[var(--accent-primary)] transition-[width] duration-75"
-          style={{ width: `${scrollPct}%` }}
+          ref={progressBarRef}
+          style={{ transform: "scaleX(0)" }}
+          className="h-full w-full origin-left bg-[var(--accent-primary)] will-change-transform"
         />
       </div>
 
