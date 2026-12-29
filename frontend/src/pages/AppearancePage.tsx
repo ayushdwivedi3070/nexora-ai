@@ -38,8 +38,8 @@ export function AppearancePage() {
 
   const handleWallpaperPick = (file: File) => {
     setWallpaperError(null);
-    if (file.size > 4 * 1024 * 1024) {
-      setWallpaperError("Please choose an image smaller than 4 MB.");
+    if (file.size > 1.5 * 1024 * 1024) {
+      setWallpaperError("Please choose a wallpaper smaller than 1.5 MB so it syncs cleanly across devices.");
       return;
     }
     const reader = new FileReader();

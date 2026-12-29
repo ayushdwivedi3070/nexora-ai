@@ -1,5 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api, ApiError, getStoredToken, setStoredToken } from "../services/api";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { api, ApiError, clearReadCache, getStoredToken, setStoredToken } from "../services/api";
+import { useTheme, type UiPreferences } from "./ThemeContext";
 import type { AuthContextData, Workspace } from "../types/platform";
 
 const AUTH_CACHE_KEY = "nexora_auth_cache_v1";
@@ -65,8 +66,10 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const { applyRemoteAppearance, setCanPersistRemote } = useTheme();
   const initialCached = readCachedAuth();
   const hasToken = Boolean(getStoredToken());
+  const lastSyncRef = useRef<number>(0);
 
   // 0ms instant launch: never block UI if we have a cached session OR no token
   const [auth, setAuth] = useState<AuthContextData | null>(initialCached);
@@ -74,6 +77,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>(
     initialCached?.workspaces[0]?.id ?? ""
   );
+
+  const syncAppearance = useCallback(async () => {
+    if (!getStoredToken()) return;
+    try {
+      const remote = await api.getAppearance();
+      if (remote.preferences || remote.wallpaper_url !== null) {
+        applyRemoteAppearance(
+          remote.preferences as Partial<UiPreferences> | null,
+          remote.wallpaper_url
+        );
+      }
+    } catch {
+      // ignore transient errors; local cache keeps UI styled
+    }
+  }, [applyRemoteAppearance]);
 
   const applyContext = useCallback((ctx: AuthContextData) => {
     setAuth(ctx);
@@ -111,13 +129,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applyContext]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    const canPersist = Boolean(auth?.permissions.includes("admin:manage"));
+    setCanPersistRemote(canPersist);
+  }, [auth, setCanPersistRemote]);
+
+  useEffect(() => {
+    void refresh().then(() => syncAppearance());
+  }, [refresh, syncAppearance]);
+
+  // Cross-device live sync across Website, Windows Desktop App, and Android App
+  useEffect(() => {
+    const runSync = () => {
+      if (document.visibilityState === "hidden") return;
+      if (!getStoredToken()) return;
+      const now = Date.now();
+      if (now - lastSyncRef.current < 10_000) return;
+      lastSyncRef.current = now;
+      clearReadCache();
+      void refresh();
+      void syncAppearance();
+      window.dispatchEvent(new CustomEvent("nexora:sync"));
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") runSync();
+    };
+
+    window.addEventListener("focus", runSync);
+    document.addEventListener("visibilitychange", onVisibility);
+    const interval = window.setInterval(runSync, 30_000);
+
+    return () => {
+      window.removeEventListener("focus", runSync);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.clearInterval(interval);
+    };
+  }, [refresh, syncAppearance]);
 
   const login = async (email: string, password: string) => {
     const res = await api.login({ email, password });
     setStoredToken(res.access_token);
     applyContext(res.context);
+    void syncAppearance();
   };
 
   const register = async (payload: {

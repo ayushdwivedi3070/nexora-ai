@@ -187,6 +187,9 @@ export function OverviewPage() {
 
   useEffect(() => {
     void loadData();
+    const onSync = () => void loadData();
+    window.addEventListener("nexora:sync", onSync);
+    return () => window.removeEventListener("nexora:sync", onSync);
   }, [loadData]);
 
   return (

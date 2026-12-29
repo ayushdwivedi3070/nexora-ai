@@ -1,20 +1,95 @@
+import json
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
-from app.api.deps import CurrentAuth, require_permission
+from app.api.deps import CurrentAuth, get_current_auth, require_permission
 from app.core.security import hash_password
 from app.db.session import get_db
-from app.models.platform import AccessRequest, AuditLog, OrganizationMembership, User, UserSession
+from app.models.platform import AccessRequest, AuditLog, Organization, OrganizationMembership, User, UserSession
 from app.schemas.platform import (
     AccessRequestDecision,
     AccessRequestOut,
     AuditLogOut,
     MemberInviteRequest,
     MemberOut,
+    OrganizationAppearanceOut,
+    OrganizationAppearanceUpdate,
 )
 from app.services.audit import record_audit_event
 
 router = APIRouter(prefix="/admin", tags=["administration"])
+
+_ALLOWED_WALLPAPER_PREFIXES = (
+    "data:image/png;base64,",
+    "data:image/jpeg;base64,",
+    "data:image/jpg;base64,",
+    "data:image/webp;base64,",
+)
+
+
+@router.get("/appearance", response_model=OrganizationAppearanceOut)
+def get_org_appearance(
+    auth: CurrentAuth = Depends(get_current_auth),
+    db: Session = Depends(get_db),
+) -> OrganizationAppearanceOut:
+    org = db.query(Organization).filter(Organization.id == auth.organization.id).first()
+    if not org:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organization not found")
+    prefs = None
+    if org.ui_preferences_json:
+        try:
+            parsed = json.loads(org.ui_preferences_json)
+            if isinstance(parsed, dict):
+                prefs = parsed
+        except ValueError:
+            prefs = None
+    return OrganizationAppearanceOut(
+        preferences=prefs,
+        wallpaper_url=org.wallpaper_data,
+        updated_at=org.updated_at,
+    )
+
+
+@router.put("/appearance", response_model=OrganizationAppearanceOut)
+def update_org_appearance(
+    payload: OrganizationAppearanceUpdate,
+    auth: CurrentAuth = Depends(require_permission("admin:manage")),
+    db: Session = Depends(get_db),
+) -> OrganizationAppearanceOut:
+    org = db.query(Organization).filter(Organization.id == auth.organization.id).first()
+    if not org:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Organization not found")
+
+    wallpaper_clean: str | None = None
+    if payload.wallpaper_url:
+        raw = payload.wallpaper_url.strip()
+        if raw and not raw.startswith(_ALLOWED_WALLPAPER_PREFIXES):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only PNG, JPEG, or WEBP wallpaper images are allowed.",
+            )
+        wallpaper_clean = raw or None
+
+    org.ui_preferences_json = json.dumps(payload.preferences)
+    org.wallpaper_data = wallpaper_clean
+    org.updated_at = datetime.now(timezone.utc)
+
+    record_audit_event(
+        db,
+        organization_id=auth.organization.id,
+        user_id=auth.user.id,
+        action="admin.appearance_updated",
+        resource_type="organization",
+        resource_id=org.id,
+        details={"theme": payload.preferences.get("theme"), "accent": payload.preferences.get("accent")},
+    )
+    db.commit()
+    db.refresh(org)
+    return OrganizationAppearanceOut(
+        preferences=payload.preferences,
+        wallpaper_url=org.wallpaper_data,
+        updated_at=org.updated_at,
+    )
 
 
 @router.get("/users", response_model=list[MemberOut])

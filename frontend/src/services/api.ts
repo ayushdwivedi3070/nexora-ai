@@ -62,7 +62,7 @@ const INFLIGHT_GET = new Map<string, Promise<unknown>>();
 const DEFAULT_GET_TTL_MS = 60_000;
 const FX_GET_TTL_MS = 900_000;
 
-function clearReadCache(keepFx = true): void {
+export function clearReadCache(keepFx = true): void {
   if (!keepFx) {
     GET_CACHE.clear();
     return;
@@ -240,6 +240,20 @@ export const api = {
     }),
 
   listMembers: () => request<MemberOut[]>("/admin/users"),
+
+  getAppearance: () =>
+    request<{ preferences: Record<string, unknown> | null; wallpaper_url: string | null; updated_at: string }>(
+      "/admin/appearance"
+    ),
+
+  saveAppearance: (payload: { preferences: Record<string, unknown>; wallpaper_url: string | null }) =>
+    request<{ preferences: Record<string, unknown> | null; wallpaper_url: string | null; updated_at: string }>(
+      "/admin/appearance",
+      {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      }
+    ),
 
   removeMember: (userId: string) =>
     request<void>(`/admin/users/${encodeURIComponent(userId)}`, { method: "DELETE" }),

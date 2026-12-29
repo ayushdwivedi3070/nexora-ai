@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { api } from "../services/api";
 
 export type ThemeMode = "light" | "dark";
 export type AccentPreset =
@@ -173,6 +174,8 @@ interface ThemeContextValue {
   toggleTheme: () => void;
   updatePrefs: (patch: Partial<UiPreferences>) => void;
   resetPrefs: () => void;
+  applyRemoteAppearance: (remotePrefs: Partial<UiPreferences> | null, remoteWallpaper: string | null) => void;
+  setCanPersistRemote: (canPersist: boolean) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -210,6 +213,25 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
+  const canPersistRef = useRef(false);
+  const saveTimerRef = useRef<number | null>(null);
+  const suppressSaveRef = useRef(false);
+
+  const scheduleRemoteSave = useCallback((nextPrefs: UiPreferences, nextWallpaper: string) => {
+    if (!canPersistRef.current || suppressSaveRef.current) return;
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      void api
+        .saveAppearance({
+          preferences: nextPrefs as unknown as Record<string, unknown>,
+          wallpaper_url: nextWallpaper || null,
+        })
+        .catch(() => undefined);
+    }, 350);
+  }, []);
+
   const setWallpaperUrl = (dataUrl: string) => {
     setWallpaperUrlState(dataUrl);
     try {
@@ -221,7 +243,43 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage quota errors
     }
+    scheduleRemoteSave(prefs, dataUrl);
   };
+
+  const applyRemoteAppearance = useCallback(
+    (remotePrefs: Partial<UiPreferences> | null, remoteWallpaper: string | null) => {
+      suppressSaveRef.current = true;
+      if (remotePrefs && typeof remotePrefs === "object") {
+        setPrefs((prev) => {
+          const merged = { ...prev, ...remotePrefs };
+          return JSON.stringify(merged) === JSON.stringify(prev) ? prev : merged;
+        });
+      }
+      if (remoteWallpaper !== null && remoteWallpaper !== undefined) {
+        setWallpaperUrlState((prev) => {
+          if (prev === remoteWallpaper) return prev;
+          try {
+            if (remoteWallpaper) {
+              localStorage.setItem(WALLPAPER_KEY, remoteWallpaper);
+            } else {
+              localStorage.removeItem(WALLPAPER_KEY);
+            }
+          } catch {
+            // ignore storage quota errors
+          }
+          return remoteWallpaper;
+        });
+      }
+      window.setTimeout(() => {
+        suppressSaveRef.current = false;
+      }, 80);
+    },
+    []
+  );
+
+  const setCanPersistRemote = useCallback((canPersist: boolean) => {
+    canPersistRef.current = canPersist;
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -302,14 +360,28 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [prefs, wallpaperUrl]);
 
   const toggleTheme = () =>
-    setPrefs((prev) => ({ ...prev, theme: prev.theme === "light" ? "dark" : "light" }));
+    setPrefs((prev) => {
+      const next = { ...prev, theme: (prev.theme === "light" ? "dark" : "light") as ThemeMode };
+      scheduleRemoteSave(next, wallpaperUrl);
+      return next;
+    });
 
   const updatePrefs = (patch: Partial<UiPreferences>) =>
-    setPrefs((prev) => ({ ...prev, ...patch }));
+    setPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      scheduleRemoteSave(next, wallpaperUrl);
+      return next;
+    });
 
   const resetPrefs = () => {
     setPrefs(DEFAULT_PREFS);
-    setWallpaperUrl("");
+    setWallpaperUrlState("");
+    try {
+      localStorage.removeItem(WALLPAPER_KEY);
+    } catch {
+      // ignore
+    }
+    scheduleRemoteSave(DEFAULT_PREFS, "");
   };
 
   const isDark = prefs.theme === "dark";
@@ -336,6 +408,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         toggleTheme,
         updatePrefs,
         resetPrefs,
+        applyRemoteAppearance,
+        setCanPersistRemote,
       }}
     >
       {children}

@@ -25,6 +25,17 @@ class OrganizationOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class OrganizationAppearanceOut(BaseModel):
+    preferences: dict | None = None
+    wallpaper_url: str | None = None
+    updated_at: datetime
+
+
+class OrganizationAppearanceUpdate(BaseModel):
+    preferences: dict
+    wallpaper_url: str | None = Field(default=None, max_length=2_500_000)
+
+
 class WorkspaceOut(BaseModel):
     id: str
     organization_id: str
