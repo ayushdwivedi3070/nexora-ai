@@ -125,13 +125,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
         throw new ApiError(
           504,
           "SERVER_TIMEOUT",
-          "Server did not respond in time. Please check if the backend service is running or restarting, then try again."
+          "Connection timed out. Please try again in a moment."
         );
       }
       throw new ApiError(
         0,
         "NETWORK_ERROR",
-        "Unable to reach the authentication server. The backend may be restarting or temporarily unavailable."
+        "Unable to connect right now. Please check your internet and try again."
       );
     } finally {
       window.clearTimeout(timeoutId);

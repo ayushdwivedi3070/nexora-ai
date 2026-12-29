@@ -84,7 +84,7 @@ export function LoginPage() {
       setSlowNotice(false);
       return;
     }
-    const timer = window.setTimeout(() => setSlowNotice(true), 4000);
+    const timer = window.setTimeout(() => setSlowNotice(true), 8000);
     return () => window.clearTimeout(timer);
   }, [submitting]);
 
@@ -472,9 +472,9 @@ export function LoginPage() {
               )}
 
               {slowNotice && submitting && (
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-600 dark:text-amber-300">
-                  Server is waking up or restarting (Render free tier can take 50–60s). Please wait…
-                </div>
+                <p className="text-center text-xs text-[var(--text-muted)]">
+                  Still connecting to workspace. Please wait a moment…
+                </p>
               )}
 
               {error && (
