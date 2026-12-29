@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.api.deps import CurrentAuth, require_permission
 from app.db.session import get_db
-from app.models.ingestion import BronzeRow, Dataset, IngestionRun
+from app.models.ingestion import BronzeRow, DataSource, Dataset, IngestionRun
 from app.schemas.ingestion import ColumnSchemaOut, DatasetOut, DatasetPreviewOut, IngestionRunOut
 
 router = APIRouter(tags=["datasets-and-runs"])
@@ -32,7 +32,11 @@ def list_datasets(
     auth: CurrentAuth = Depends(require_permission("data_sources:read")),
     db: Session = Depends(get_db),
 ) -> list[DatasetOut]:
-    query = db.query(Dataset).filter(Dataset.organization_id == auth.organization.id)
+    query = (
+        db.query(Dataset)
+        .join(DataSource, DataSource.id == Dataset.data_source_id)
+        .filter(Dataset.organization_id == auth.organization.id, DataSource.status == "active")
+    )
     if workspace_id:
         query = query.filter(Dataset.workspace_id == workspace_id)
     if data_source_id:

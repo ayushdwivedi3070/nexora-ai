@@ -5,7 +5,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.api.deps import CurrentAuth, require_permission
 from app.db.session import get_db
-from app.models.ingestion import DataSource, Dataset, IngestionRun
+from app.models.ingestion import DataSource, Dataset, UploadedFile, Dataset, IngestionRun
 from app.models.platform import Workspace
 from app.schemas.ingestion import (
     ConnectionTestOut,
@@ -187,6 +187,21 @@ def delete_data_source(
         resource_type="data_source",
         resource_id=ds.id,
     )
+    linked_datasets = (
+        db.query(Dataset)
+        .filter(Dataset.data_source_id == ds.id, Dataset.organization_id == auth.organization.id)
+        .all()
+    )
+    for d in linked_datasets:
+        db.delete(d)
+    linked_files = (
+        db.query(UploadedFile)
+        .filter(UploadedFile.data_source_id == ds.id, UploadedFile.organization_id == auth.organization.id)
+        .all()
+    )
+    for f in linked_files:
+        db.delete(f)
+
     db.delete(ds)
     db.commit()
 

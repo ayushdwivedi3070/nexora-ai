@@ -282,6 +282,7 @@ export const api = {
     if (!res.ok) {
       throw new ApiError(res.status, data?.error?.code || "UPLOAD_ERROR", data?.error?.message || "Upload failed");
     }
+    clearReadCache();
     return data as UploadInspectOut;
   },
 

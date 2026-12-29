@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from sqlalchemy.orm import Session
 from app.models.etl import SchemaMapping
-from app.models.ingestion import BronzeRow, Dataset
+from app.models.ingestion import BronzeRow, DataSource, Dataset
 from app.services.etl_engine import safe_eval_expression
 from app.services.mapping import evaluate_net_revenue_readiness
 from app.services.profiling import _try_float
@@ -27,7 +27,15 @@ def load_mapped_workspace_data(
     workspace_id: str,
     dataset_id: str | None = None,
 ) -> dict[str, Any]:
-    q = db.query(Dataset).filter(Dataset.organization_id == organization_id, Dataset.workspace_id == workspace_id)
+    q = (
+        db.query(Dataset)
+        .join(DataSource, DataSource.id == Dataset.data_source_id)
+        .filter(
+            Dataset.organization_id == organization_id,
+            Dataset.workspace_id == workspace_id,
+            DataSource.status == "active",
+        )
+    )
     if dataset_id:
         q = q.filter(Dataset.id == dataset_id)
     dataset = q.order_by(Dataset.last_ingested_at.desc()).first()

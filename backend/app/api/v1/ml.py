@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 from app.api.deps import CurrentAuth, require_permission
 from app.db.session import get_db
-from app.models.ingestion import BronzeRow, Dataset
+from app.models.ingestion import BronzeRow, DataSource, Dataset
 from app.models.ml import MlExperiment, MlModelVersion, MlPredictionLog
 from app.models.platform import Workspace
 from app.schemas.ingestion import ColumnSchemaOut, DatasetOut
@@ -50,7 +50,12 @@ def list_ml_datasets(
 ) -> list[DatasetOut]:
     items = (
         db.query(Dataset)
-        .filter(Dataset.organization_id == auth.organization.id, Dataset.workspace_id == workspace_id)
+        .join(DataSource, DataSource.id == Dataset.data_source_id)
+        .filter(
+            Dataset.organization_id == auth.organization.id,
+            Dataset.workspace_id == workspace_id,
+            DataSource.status == "active",
+        )
         .order_by(Dataset.created_at.desc())
         .all()
     )
