@@ -19,6 +19,7 @@ export function AdministrationPage() {
   // Access request action state
   const [roleOverrides, setRoleOverrides] = useState<Record<string, AssignableRole>>({});
   const [reqMsg, setReqMsg] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
+  const [showReqHistory, setShowReqHistory] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<{ name: string; src: string } | null>(null);
 
   // Invite form state
@@ -55,6 +56,12 @@ export function AdministrationPage() {
   useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (!reqMsg) return;
+    const t = window.setTimeout(() => setReqMsg(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [reqMsg]);
 
   const handleDecision = async (req: AccessRequestOut, decision: "approved" | "rejected") => {
     setReqMsg(null);
@@ -133,7 +140,9 @@ export function AdministrationPage() {
     return <ErrorState message={error} onRetry={loadData} />;
   }
 
-  const pendingCount = requests.filter((r) => r.status === "pending").length;
+  const pendingRequests = requests.filter((r) => r.status === "pending");
+  const visibleRequests = showReqHistory ? requests : pendingRequests;
+  const pendingCount = pendingRequests.length;
 
   return (
     <div className="space-y-6">
@@ -167,30 +176,49 @@ export function AdministrationPage() {
             <UserCheck className="h-4 w-4 text-[var(--accent-primary)]" />
             <h3 className="text-sm font-medium">Employee Access Requests</h3>
           </div>
-          <Badge tone={pendingCount > 0 ? "warning" : "success"}>
-            {pendingCount > 0 ? `${pendingCount} pending approval` : "All caught up"}
-          </Badge>
+          <div className="flex items-center gap-2">
+            {requests.length > pendingCount && (
+              <button
+                type="button"
+                onClick={() => setShowReqHistory((s) => !s)}
+                className="cursor-pointer text-[11px] text-[var(--text-muted)] underline hover:text-[var(--text-primary)]"
+              >
+                {showReqHistory ? "Pending only" : `History (${requests.length - pendingCount})`}
+              </button>
+            )}
+            <Badge tone={pendingCount > 0 ? "warning" : "success"}>
+              {pendingCount > 0 ? `${pendingCount} pending approval` : "All caught up"}
+            </Badge>
+          </div>
         </div>
 
         {reqMsg && (
           <div
-            className={`mx-5 mt-4 rounded-sm border px-3.5 py-2.5 text-xs ${
+            className={`mx-5 mt-4 flex items-center justify-between gap-2 rounded-sm border px-3.5 py-2.5 text-xs ${
               reqMsg.tone === "success"
                 ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-500"
                 : "border-red-500/30 bg-red-500/10 text-red-400"
             }`}
           >
-            {reqMsg.text}
+            <span>{reqMsg.text}</span>
+            <button
+              type="button"
+              onClick={() => setReqMsg(null)}
+              aria-label="Dismiss message"
+              className="cursor-pointer opacity-70 hover:opacity-100"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
           </div>
         )}
 
-        {requests.length === 0 ? (
+        {visibleRequests.length === 0 ? (
           <p className="p-6 text-center text-xs text-[var(--text-muted)]">
-            No employee join requests yet. Staff can request access from the <strong>Employee join</strong> tab on the Sign-in page.
+            No pending employee join requests. Staff can request access from the <strong>Employee join</strong> tab on the Sign-in page.
           </p>
         ) : (
           <div className="divide-y divide-[var(--border-subtle)]">
-            {requests.map((req) => {
+            {visibleRequests.map((req) => {
               const isPending = req.status === "pending";
               const selectedRole = roleOverrides[req.id] ?? (req.requested_role as AssignableRole);
               return (
