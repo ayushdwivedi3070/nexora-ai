@@ -60,7 +60,7 @@ export function AppShell() {
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col border-r border-white/10 bg-[var(--bg-sidebar)] text-[#9fb0c0]">
+    <div className="flex h-full flex-col border-r border-white/10 bg-[var(--bg-sidebar)] text-white/65">
       <div
         className={`flex h-16 items-center border-b border-white/10 ${
           collapsed ? "justify-center px-2" : "justify-between px-4"
@@ -78,7 +78,7 @@ export function AppShell() {
           {!collapsed && (
             <div className="truncate">
               <div className="font-mono-tech text-xs font-semibold tracking-[0.2em] text-white">NEXORA</div>
-              <div className="truncate text-[10px] text-[#708294]">{auth?.organization.name}</div>
+              <div className="truncate text-[10px] text-white/45">{auth?.organization.name}</div>
             </div>
           )}
         </Link>
@@ -87,7 +87,7 @@ export function AppShell() {
             type="button"
             onClick={() => setCollapsed(true)}
             aria-label="Collapse sidebar"
-            className="hidden cursor-pointer rounded-full p-1.5 text-[#708294] transition-colors hover:bg-white/[0.06] hover:text-white lg:inline-flex"
+            className="hidden cursor-pointer rounded-full p-1.5 text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white lg:inline-flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -96,7 +96,7 @@ export function AppShell() {
           type="button"
           onClick={() => setMobileOpen(false)}
           aria-label="Close navigation"
-          className="rounded-full p-1.5 text-[#708294] hover:bg-white/[0.06] hover:text-white lg:hidden"
+          className="rounded-full p-1.5 text-white/45 hover:bg-white/[0.06] hover:text-white lg:hidden"
         >
           <X className="h-4 w-4" />
         </button>
@@ -108,7 +108,7 @@ export function AppShell() {
           onClick={() => setCollapsed(false)}
           aria-label="Expand sidebar"
           title="Expand sidebar"
-          className="hidden w-full cursor-pointer items-center justify-center border-b border-white/10 py-2 text-[#708294] transition-colors hover:bg-white/[0.06] hover:text-white lg:flex"
+          className="hidden w-full cursor-pointer items-center justify-center border-b border-white/10 py-2 text-white/45 transition-colors hover:bg-white/[0.06] hover:text-white lg:flex"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -129,7 +129,7 @@ export function AppShell() {
                 } ${
                   isActive
                     ? "bg-[var(--accent-soft)] text-white"
-                    : "text-[#9fb0c0] hover:bg-[var(--bg-sidebar-hover)] hover:text-white"
+                    : "text-white/65 hover:bg-[var(--bg-sidebar-hover)] hover:text-white"
                 }`
               }
             >
@@ -143,7 +143,7 @@ export function AppShell() {
                   )}
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? "text-[var(--accent-primary)]" : "text-[#708294] group-hover:text-white"
+                      isActive ? "text-[var(--accent-primary)]" : "text-white/45 group-hover:text-white"
                     }`}
                   />
                   {!collapsed && <span className="truncate">{item.label}</span>}
@@ -198,7 +198,7 @@ export function AppShell() {
           type="button"
           onClick={handleLogout}
           title={collapsed ? "Sign out" : undefined}
-          className={`flex w-full cursor-pointer items-center rounded-lg py-2 text-xs text-[#9fb0c0] transition-colors hover:bg-white/[0.06] hover:text-white ${
+          className={`flex w-full cursor-pointer items-center rounded-lg py-2 text-xs text-white/65 transition-colors hover:bg-white/[0.06] hover:text-white ${
             collapsed ? "justify-center px-0" : "gap-2.5 px-3"
           }`}
         >

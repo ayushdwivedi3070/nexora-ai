@@ -10,9 +10,9 @@ export function Button({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant }) {
   const base =
-    "inline-flex cursor-pointer items-center justify-center gap-2 px-4 py-2 text-xs font-semibold tracking-wide transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/50 disabled:pointer-events-none disabled:opacity-50";
+    "inline-flex cursor-pointer items-center justify-center gap-2 px-4 py-2 text-xs font-medium tracking-wide transition-all duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/40 disabled:pointer-events-none disabled:opacity-50";
   const variants: Record<ButtonVariant, string> = {
-    primary: "text-[var(--accent-fg,#071316)] shadow-sm hover:brightness-110",
+    primary: "text-[var(--accent-fg,#ffffff)] shadow-sm hover:brightness-110",
     secondary:
       "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-muted)]",
     ghost:
@@ -23,7 +23,7 @@ export function Button({
   const style: React.CSSProperties = {
     borderRadius: "var(--ui-radius, 0.625rem)",
     ...(variant === "primary"
-      ? { backgroundImage: "var(--accent-gradient, linear-gradient(135deg, #2dd4bf, #38bdf8))" }
+      ? { backgroundImage: "var(--accent-gradient, linear-gradient(135deg, #f05537, #e59a24))" }
       : {}),
     ...props.style,
   };

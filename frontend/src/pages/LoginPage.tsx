@@ -162,16 +162,19 @@ export function LoginPage() {
 
   return (
     <div className="font-display grid min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] lg:grid-cols-12">
-      {/* Left Ink-Navy Authority Panel (Ombrel inspired) */}
-      <aside className="bg-architectural-grid relative hidden flex-col justify-between border-r border-white/10 bg-[#0b1218] p-10 text-[#f1f5f9] lg:col-span-5 lg:flex xl:p-14">
-        <div
+      {/* Left Matte Obsidian Atmospheric Panel (Precision Horizon + Dot Matrix) */}
+      <aside className="bg-horizon-hero cad-crosshair relative hidden flex-col justify-between overflow-hidden border-r border-white/10 p-10 text-[#f4f4f2] lg:col-span-5 lg:flex xl:p-14">
+        <div className="bg-dot-matrix pointer-events-none absolute inset-0 opacity-35" aria-hidden="true" />
+
+        <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "radial-gradient(ellipse 80% 50% at 15% 15%, rgba(45, 212, 191, 0.14), transparent 60%), radial-gradient(ellipse 60% 45% at 85% 85%, rgba(56, 189, 248, 0.1), transparent 60%)",
-          }}
-        />
+          viewBox="0 0 400 400"
+          className="animate-orbit-slow pointer-events-none absolute -bottom-28 -right-24 h-[380px] w-[380px] opacity-[0.16]"
+        >
+          <circle cx="200" cy="200" r="160" fill="none" stroke="#ffffff" strokeWidth="1" strokeDasharray="4 10" />
+          <circle cx="200" cy="200" r="115" fill="none" stroke="#f05537" strokeWidth="1" strokeDasharray="2 10" />
+          <circle cx="360" cy="200" r="3" fill="#f05537" />
+        </svg>
 
         <div className="relative z-10 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 text-white">
@@ -180,7 +183,7 @@ export function LoginPage() {
           </Link>
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs text-[#9fb0c0] transition-colors hover:border-white/25 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1.5 text-xs text-white/75 backdrop-blur-md transition-colors hover:border-white/30 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Home</span>
@@ -188,17 +191,17 @@ export function LoginPage() {
         </div>
 
         <div className="relative z-10 my-auto max-w-md py-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#2dd4bf]/30 bg-[#2dd4bf]/10 px-3 py-1">
-            <Lock className="h-3 w-3 text-[#2dd4bf]" />
-            <span className="font-mono-tech text-[10px] font-medium uppercase tracking-[0.18em] text-[#2dd4bf]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#f05537]/40 bg-[#f05537]/12 px-3 py-1">
+            <Lock className="h-3 w-3 text-[#f05537]" />
+            <span className="font-mono-tech text-[10px] font-medium uppercase tracking-[0.18em] text-[#ff866f]">
               Tenant-Isolated Access
             </span>
           </div>
-          <h2 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-[-0.025em] text-white">
+          <h2 className="mt-5 text-4xl font-light leading-[1.08] tracking-[-0.03em] text-white">
             Every metric traced. Every decision{" "}
-            <span className="font-editorial font-normal italic text-[#2dd4bf]">auditable.</span>
+            <span className="font-medium gradient-text">auditable.</span>
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#9fb0c0]">
+          <p className="mt-4 text-sm leading-relaxed text-white/65">
             Sign in to your organization&apos;s connected datasets, ETL quality studio, semantic KPIs,
             5 ML dashboards, and read-only AI Copilot.
           </p>
@@ -211,8 +214,8 @@ export function LoginPage() {
             ["ISOLATION", "Strict Org & RBAC Scope"],
           ].map(([k, v]) => (
             <div key={k} className="flex items-center justify-between py-3">
-              <span className="font-mono-tech text-[#708294]">{k}</span>
-              <span className="font-mono-tech text-[#e2e8f0]">{v}</span>
+              <span className="font-mono-tech text-white/45">{k}</span>
+              <span className="font-mono-tech text-white/90">{v}</span>
             </div>
           ))}
         </div>
@@ -237,13 +240,13 @@ export function LoginPage() {
           </button>
         </div>
 
-        <div className="mx-auto w-full max-w-md animate-panel-in rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 shadow-sm sm:p-8">
+        <div className="animate-panel-in mx-auto w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-2 lg:hidden">
             <NexoraLogoMark className="h-5 w-5 text-[var(--text-primary)]" />
             <span className="font-mono-tech text-xs font-semibold tracking-[0.2em]">NEXORA</span>
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+          <h1 className="text-2xl font-medium tracking-[-0.025em] text-[var(--text-primary)]">
             {mode === "login"
               ? "Sign in to your workspace"
               : mode === "employee"
@@ -486,7 +489,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-[var(--accent-fg)] shadow-sm transition-all hover:brightness-110 disabled:pointer-events-none disabled:opacity-50"
+                className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:brightness-110 disabled:pointer-events-none disabled:opacity-50"
                 style={{ backgroundImage: "var(--accent-gradient)" }}
               >
                 <span>

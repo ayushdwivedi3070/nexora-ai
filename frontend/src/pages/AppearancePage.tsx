@@ -428,8 +428,8 @@ export function AppearancePage() {
                     onChange={(e) => updatePrefs({ font: e.target.value as FontStyle })}
                     className="w-full rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                   >
-                    <option value="jakarta">Plus Jakarta Sans (Meridian Default)</option>
-                    <option value="dm">DM Sans</option>
+                    <option value="geist">Geist (Precision Default)</option>
+                    <option value="jakarta">Plus Jakarta Sans</option>
                     <option value="inter">Inter</option>
                     <option value="system">System UI</option>
                     <option value="mono">JetBrains Mono (Technical)</option>
@@ -444,8 +444,8 @@ export function AppearancePage() {
                     onChange={(e) => updatePrefs({ radius: e.target.value as RadiusStyle })}
                     className="w-full rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                   >
-                    <option value="sharp">Sharp (Default)</option>
-                    <option value="rounded">Modern Rounded</option>
+                    <option value="sharp">Sharp</option>
+                    <option value="rounded">Modern Rounded (Default)</option>
                     <option value="pill">Soft Pill</option>
                   </select>
                 </div>

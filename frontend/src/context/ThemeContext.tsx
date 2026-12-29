@@ -2,21 +2,20 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark";
 export type AccentPreset =
+  | "vermilion"
   | "teal"
   | "sage"
   | "blue"
   | "indigo"
   | "emerald"
   | "violet"
-  | "rose"
   | "amber"
-  | "aurora"
   | "custom";
-export type SystemBgPreset = "default" | "ocean" | "aurora" | "sunset" | "custom" | "wallpaper";
-export type SidebarStyle = "inknavy" | "obsidian" | "midnight" | "charcoal" | "ocean" | "custom";
+export type SystemBgPreset = "default" | "slate" | "stone" | "horizon" | "custom" | "wallpaper";
+export type SidebarStyle = "carbon" | "inknavy" | "obsidian" | "charcoal" | "ocean" | "custom";
 export type RadiusStyle = "sharp" | "rounded" | "pill";
 export type DensityStyle = "compact" | "comfortable" | "spacious";
-export type FontStyle = "jakarta" | "dm" | "inter" | "system" | "mono";
+export type FontStyle = "geist" | "jakarta" | "inter" | "system" | "mono";
 
 export interface UiPreferences {
   theme: ThemeMode;
@@ -39,6 +38,14 @@ export const ACCENT_PRESETS: Record<
   Exclude<AccentPreset, "custom">,
   { label: string; primary: string; end: string; hover: string; soft: string; gradient: string }
 > = {
+  vermilion: {
+    label: "Signal Vermilion",
+    primary: "#f05537",
+    end: "#e59a24",
+    hover: "#ff6b4d",
+    soft: "rgba(240, 85, 55, 0.13)",
+    gradient: "linear-gradient(135deg, #f05537 0%, #e59a24 100%)",
+  },
   teal: {
     label: "Marine Teal → Azure",
     primary: "#2dd4bf",
@@ -87,14 +94,6 @@ export const ACCENT_PRESETS: Record<
     soft: "rgba(124, 58, 237, 0.12)",
     gradient: "linear-gradient(135deg, #7c3aed, #d946ef)",
   },
-  rose: {
-    label: "Rose → Orange",
-    primary: "#e11d48",
-    end: "#f97316",
-    hover: "#be123c",
-    soft: "rgba(225, 29, 72, 0.12)",
-    gradient: "linear-gradient(135deg, #e11d48, #f97316)",
-  },
   amber: {
     label: "Amber → Gold",
     primary: "#d97706",
@@ -103,14 +102,6 @@ export const ACCENT_PRESETS: Record<
     soft: "rgba(217, 119, 6, 0.12)",
     gradient: "linear-gradient(135deg, #d97706, #eab308)",
   },
-  aurora: {
-    label: "Multi-Color Aurora",
-    primary: "#06b6d4",
-    end: "#ec4899",
-    hover: "#0891b2",
-    soft: "rgba(59, 130, 246, 0.14)",
-    gradient: "linear-gradient(135deg, #06b6d4, #6366f1, #ec4899)",
-  },
 };
 
 export const SYSTEM_BG_PRESETS: Record<
@@ -118,24 +109,25 @@ export const SYSTEM_BG_PRESETS: Record<
   { label: string; lightBg: string; darkBg: string }
 > = {
   default: {
-    label: "Clean Meridian",
-    lightBg: "radial-gradient(ellipse 70% 45% at 15% 0%, rgba(13, 148, 136, 0.06), transparent 60%)",
-    darkBg: "radial-gradient(ellipse 70% 45% at 15% 0%, rgba(45, 212, 191, 0.07), transparent 60%)",
+    label: "Precision Matte",
+    lightBg: "radial-gradient(ellipse 65% 40% at 80% 0%, rgba(224, 70, 42, 0.05), transparent 60%)",
+    darkBg:
+      "radial-gradient(ellipse 65% 45% at 85% 0%, rgba(240, 85, 55, 0.06), transparent 60%), radial-gradient(ellipse 50% 40% at 10% 100%, rgba(54, 81, 105, 0.14), transparent 60%)",
   },
-  ocean: {
-    label: "Slate Marine",
-    lightBg: "linear-gradient(135deg, #e8f3f4 0%, #edf2f7 50%, #ebf0f8 100%)",
-    darkBg: "linear-gradient(135deg, #071921 0%, #0b1623 50%, #0c1218 100%)",
+  horizon: {
+    label: "Aerospace Horizon",
+    lightBg: "linear-gradient(135deg, #f3f4f6 0%, #eae9e5 55%, #f5ece6 100%)",
+    darkBg: "linear-gradient(135deg, #0b0c0e 0%, #101923 55%, #1d120e 100%)",
   },
-  aurora: {
-    label: "Aurora Multi-Color",
-    lightBg: "linear-gradient(135deg, #eef2ff 0%, #f0fdfa 50%, #fdf2f8 100%)",
-    darkBg: "linear-gradient(135deg, #091826 0%, #0d1d22 50%, #151026 100%)",
+  slate: {
+    label: "Cool Slate",
+    lightBg: "linear-gradient(135deg, #eef2f5 0%, #e6ecf0 55%, #edf1f4 100%)",
+    darkBg: "linear-gradient(135deg, #0b1117 0%, #111922 55%, #0c1015 100%)",
   },
-  sunset: {
-    label: "Warm Rust & Slate",
-    lightBg: "linear-gradient(135deg, #f8f2ec 0%, #f3f0ec 55%, #edf0f5 100%)",
-    darkBg: "linear-gradient(135deg, #1b120e 0%, #18141b 55%, #0c1218 100%)",
+  stone: {
+    label: "Warm Stone",
+    lightBg: "linear-gradient(135deg, #f3f1ed 0%, #e8e6e1 55%, #efede8 100%)",
+    darkBg: "linear-gradient(135deg, #131210 0%, #1a1917 55%, #111110 100%)",
   },
 };
 
@@ -143,31 +135,31 @@ export const SIDEBAR_PRESETS: Record<
   Exclude<SidebarStyle, "custom">,
   { label: string; bg: string; hover: string }
 > = {
-  inknavy: { label: "Ink Navy (Default)", bg: "#090f14", hover: "#14202b" },
+  carbon: { label: "Matte Carbon (Default)", bg: "#0e0f11", hover: "#1b1c20" },
+  inknavy: { label: "Ink Navy", bg: "#090f14", hover: "#14202b" },
   obsidian: { label: "Obsidian Black", bg: "#0a0a0a", hover: "#161618" },
-  midnight: { label: "Midnight Navy", bg: "#0f172a", hover: "#1e293b" },
   charcoal: { label: "Forest Charcoal", bg: "#171916", hover: "#232621" },
   ocean: { label: "Deep Marine Teal", bg: "#072124", hover: "#0f3237" },
 };
 
 const DEFAULT_PREFS: UiPreferences = {
   theme: "dark",
-  accent: "teal",
-  customAccentStart: "#2dd4bf",
-  customAccentEnd: "#38bdf8",
+  accent: "vermilion",
+  customAccentStart: "#f05537",
+  customAccentEnd: "#e59a24",
   systemBg: "default",
-  customBgColor: "#0c1218",
-  customSurfaceColor: "#121a22",
+  customBgColor: "#0c0d0f",
+  customSurfaceColor: "#141518",
   wallpaperOverlay: 0.78,
-  sidebarStyle: "inknavy",
-  customSidebarColor: "#090f14",
+  sidebarStyle: "carbon",
+  customSidebarColor: "#0e0f11",
   radius: "rounded",
   density: "comfortable",
-  font: "jakarta",
+  font: "geist",
   animations: true,
 };
 
-const STORAGE_KEY = "nexora_ui_preferences_v3";
+const STORAGE_KEY = "nexora_ui_preferences_v4";
 const WALLPAPER_KEY = "nexora_wallpaper_data_url";
 
 interface ThemeContextValue {
@@ -185,13 +177,13 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getContrastForeground(hex: string): string {
   const clean = hex.replace("#", "");
-  if (clean.length !== 6) return "#071316";
+  if (clean.length !== 6) return "#ffffff";
   const r = parseInt(clean.slice(0, 2), 16) / 255;
   const g = parseInt(clean.slice(2, 4), 16) / 255;
   const b = parseInt(clean.slice(4, 6), 16) / 255;
   const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
   const lum = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-  return lum > 0.34 ? "#071316" : "#ffffff";
+  return lum > 0.42 ? "#111214" : "#ffffff";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -241,13 +233,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         "--accent-gradient",
         `linear-gradient(135deg, ${prefs.customAccentStart}, ${prefs.customAccentEnd})`
       );
-    } else if (prefs.accent === "teal" && !isDark) {
-      // Deeper marine teal in daylight mode for crisp WCAG contrast
-      root.style.setProperty("--accent-primary", "#0d9488");
-      root.style.setProperty("--accent-primary-hover", "#0f766e");
+    } else if (prefs.accent === "vermilion" && !isDark) {
+      root.style.setProperty("--accent-primary", "#e0462a");
+      root.style.setProperty("--accent-primary-hover", "#c93b20");
       root.style.setProperty("--accent-fg", "#ffffff");
-      root.style.setProperty("--accent-soft", "rgba(13, 148, 136, 0.1)");
-      root.style.setProperty("--accent-gradient", "linear-gradient(135deg, #0d9488 0%, #2563eb 100%)");
+      root.style.setProperty("--accent-soft", "rgba(224, 70, 42, 0.1)");
+      root.style.setProperty("--accent-gradient", "linear-gradient(135deg, #e0462a 0%, #d97724 100%)");
     } else {
       const accent = ACCENT_PRESETS[prefs.accent];
       root.style.setProperty("--accent-primary", accent.primary);
@@ -265,8 +256,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.removeProperty("--bg-app");
       root.style.removeProperty("--bg-surface");
       const scrim = isDark
-        ? `rgba(12, 18, 24, ${prefs.wallpaperOverlay})`
-        : `rgba(236, 239, 242, ${prefs.wallpaperOverlay})`;
+        ? `rgba(12, 13, 15, ${prefs.wallpaperOverlay})`
+        : `rgba(236, 235, 232, ${prefs.wallpaperOverlay})`;
       root.style.setProperty(
         "--bg-app-image",
         `linear-gradient(${scrim}, ${scrim}), url("${wallpaperUrl}")`
@@ -296,11 +287,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty("--ui-radius", radiusMap[prefs.radius]);
 
     const fontMap: Record<FontStyle, string> = {
-      jakarta: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      dm: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      inter: '"Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+      geist: '"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      jakarta: '"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      inter: '"Geist", Inter, -apple-system, BlinkMacSystemFont, sans-serif',
       system: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-      mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+      mono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     };
     root.style.setProperty("--ui-font", fontMap[prefs.font]);
 
@@ -318,12 +309,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setWallpaperUrl("");
   };
 
-  const isLightTeal = prefs.accent === "teal" && prefs.theme === "light";
+  const isLightVermilion = prefs.accent === "vermilion" && prefs.theme === "light";
   const accentColors =
     prefs.accent === "custom"
       ? { start: prefs.customAccentStart, end: prefs.customAccentEnd }
-      : isLightTeal
-        ? { start: "#0d9488", end: "#2563eb" }
+      : isLightVermilion
+        ? { start: "#e0462a", end: "#d97724" }
         : { start: ACCENT_PRESETS[prefs.accent].primary, end: ACCENT_PRESETS[prefs.accent].end };
 
   return (

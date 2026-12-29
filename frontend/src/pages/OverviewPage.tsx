@@ -293,7 +293,7 @@ export function OverviewPage() {
                               backgroundColor: "var(--bg-surface)",
                               borderColor: "var(--border-strong)",
                               color: "var(--text-primary)",
-                              borderRadius: "2px",
+                              borderRadius: "10px",
                               fontSize: "11px",
                             }}
                           />
@@ -351,7 +351,7 @@ export function OverviewPage() {
                               backgroundColor: "var(--bg-surface)",
                               borderColor: "var(--border-strong)",
                               color: "var(--text-primary)",
-                              borderRadius: "2px",
+                              borderRadius: "10px",
                               fontSize: "11px",
                             }}
                           />
@@ -359,7 +359,7 @@ export function OverviewPage() {
                             dataKey={barKey}
                             name={`${barLabel} (${currency.symbol.trim()})`}
                             fill={accentColors.start}
-                            radius={[2, 2, 0, 0]}
+                            radius={[6, 6, 0, 0]}
                           />
                         </BarChart>
                       </ResponsiveContainer>
