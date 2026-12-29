@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, Trash2, UserCheck, UserX, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import { AlertTriangle, Check, ShieldAlert, Trash2, UserCheck, UserX, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { api, ApiError } from "../services/api";
 import type { AccessRequestOut, AuditLogOut, MemberOut } from "../types/platform";
@@ -75,6 +76,26 @@ export function AdministrationPage() {
     const t = window.setTimeout(() => setReqMsg(null), 4000);
     return () => window.clearTimeout(t);
   }, [reqMsg]);
+
+  // Lock background scroll & support Escape key when any modal is open
+  const anyModalOpen = Boolean(memberToRemove || reqToReject || previewPhoto);
+  useEffect(() => {
+    if (!anyModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !removing && !rejecting) {
+        setMemberToRemove(null);
+        setReqToReject(null);
+        setPreviewPhoto(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [anyModalOpen, removing, rejecting]);
 
   const handleDecision = async (req: AccessRequestOut, decision: "approved" | "rejected", reviewNote?: string) => {
     setReqMsg(null);
@@ -536,147 +557,193 @@ export function AdministrationPage() {
         </div>
       </Card>
 
-      {/* Custom Remove Member Confirmation Modal */}
-      {memberToRemove && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !removing && setMemberToRemove(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
-        >
+      {/* Custom Remove Member Confirmation Modal (Portaled to document.body so it stays 100% fixed) */}
+      {memberToRemove &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="animate-panel-in w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => !removing && setMemberToRemove(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                {memberToRemove.avatar_data ? (
-                  <img
-                    src={memberToRemove.avatar_data}
-                    alt={memberToRemove.full_name}
-                    className="h-11 w-11 rounded-lg border border-[var(--border-subtle)] object-cover"
-                  />
-                ) : (
-                  <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-red-500/15 text-sm font-semibold text-red-400">
-                    {memberToRemove.full_name.charAt(0).toUpperCase()}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="animate-panel-in w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/12 text-red-400">
+                    <ShieldAlert className="h-4 w-4" />
                   </span>
-                )}
-                <div>
-                  <h3 className="text-base font-semibold text-[var(--text-primary)]">Remove Member</h3>
-                  <p className="text-xs text-[var(--text-muted)]">{auth?.organization.name}</p>
+                  <div>
+                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">Remove Organization Member</h3>
+                    <p className="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                      {auth?.organization.name} · Permanent Action
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={removing}
+                  onClick={() => setMemberToRemove(null)}
+                  className="cursor-pointer rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Modal Body */}
+              <div className="space-y-4 p-6">
+                {/* Employee Identity Card */}
+                <div className="flex items-center gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/70 p-3.5">
+                  {memberToRemove.avatar_data ? (
+                    <img
+                      src={memberToRemove.avatar_data}
+                      alt={memberToRemove.full_name}
+                      className="h-12 w-12 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-primary)]">
+                      {memberToRemove.full_name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                        {memberToRemove.full_name}
+                      </span>
+                      <Badge tone="info">{memberToRemove.role}</Badge>
+                    </div>
+                    <div className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                      {memberToRemove.email}
+                    </div>
+                    <div className="mt-0.5 font-mono-tech text-[10px] text-[var(--text-muted)]">
+                      Joined {new Date(memberToRemove.joined_at).toLocaleDateString()}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clear Impact Checklist */}
+                <div className="space-y-2 rounded-xl border border-red-500/25 bg-red-500/5 p-4 text-xs">
+                  <div className="flex items-center gap-1.5 font-medium text-red-400">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    <span>What happens immediately:</span>
+                  </div>
+                  <ul className="space-y-1.5 pl-5 text-[11px] leading-relaxed text-[var(--text-secondary)] list-disc">
+                    <li>
+                      <strong className="text-[var(--text-primary)]">Active sessions revoked</strong> — signed out across all devices.
+                    </li>
+                    <li>
+                      <strong className="text-[var(--text-primary)]">Organization access blocked</strong> — cannot sign in again.
+                    </li>
+                    <li>
+                      <strong className="text-[var(--text-primary)]">Profile &amp; photo erased</strong> — user details removed (audit log kept).
+                    </li>
+                  </ul>
                 </div>
               </div>
-              <button
-                type="button"
-                disabled={removing}
-                onClick={() => setMemberToRemove(null)}
-                className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="mt-4 rounded-xl border border-red-500/25 bg-red-500/5 p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Remove <strong className="text-[var(--text-primary)]">{memberToRemove.full_name}</strong> (
-              <span className="font-mono-tech text-[11px]">{memberToRemove.email}</span>)? Their active sessions,{" "}
-              <strong className="text-[var(--text-primary)]">{memberToRemove.role}</strong> membership, and profile
-              data will be deleted immediately and they will no longer be able to sign in.
+              {/* Modal Footer */}
+              <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-6 py-4">
+                <Button variant="secondary" disabled={removing} onClick={() => setMemberToRemove(null)}>
+                  Cancel
+                </Button>
+                <Button variant="danger" disabled={removing} onClick={() => void confirmRemoveMember()}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {removing ? "Removing..." : "Confirm Remove"}
+                </Button>
+              </div>
             </div>
-
-            <div className="mt-5 flex justify-end gap-2">
-              <Button variant="secondary" disabled={removing} onClick={() => setMemberToRemove(null)}>
-                Cancel
-              </Button>
-              <Button variant="danger" disabled={removing} onClick={() => void confirmRemoveMember()}>
-                <Trash2 className="h-3.5 w-3.5" />
-                {removing ? "Removing..." : "Remove Member"}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Custom Reject Access Request Modal */}
-      {reqToReject && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => !rejecting && setReqToReject(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
-        >
+      {reqToReject &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="animate-panel-in w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => !rejecting && setReqToReject(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">Decline Access Request</h3>
-                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  {reqToReject.full_name} ({reqToReject.email})
-                </p>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="animate-panel-in w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-2xl"
+            >
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-6 py-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">Decline Access Request</h3>
+                  <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                    {reqToReject.full_name} · {reqToReject.email}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={rejecting}
+                  onClick={() => setReqToReject(null)}
+                  className="cursor-pointer rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                disabled={rejecting}
-                onClick={() => setReqToReject(null)}
-                className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--bg-surface-muted)] hover:text-[var(--text-primary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="mt-4">
-              <Input
-                label="Reason (Optional)"
-                placeholder="e.g. Not found in company employee directory"
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-              />
-            </div>
+              <div className="p-6">
+                <Input
+                  label="Reason (Optional)"
+                  placeholder="e.g. Not found in company employee directory"
+                  value={rejectReason}
+                  onChange={(e) => setRejectReason(e.target.value)}
+                />
+              </div>
 
-            <div className="mt-5 flex justify-end gap-2">
-              <Button variant="secondary" disabled={rejecting} onClick={() => setReqToReject(null)}>
-                Cancel
-              </Button>
-              <Button variant="danger" disabled={rejecting} onClick={() => void confirmRejectRequest()}>
-                <UserX className="h-3.5 w-3.5" />
-                {rejecting ? "Declining..." : "Decline Request"}
-              </Button>
+              <div className="flex items-center justify-end gap-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-muted)]/40 px-6 py-4">
+                <Button variant="secondary" disabled={rejecting} onClick={() => setReqToReject(null)}>
+                  Cancel
+                </Button>
+                <Button variant="danger" disabled={rejecting} onClick={() => void confirmRejectRequest()}>
+                  <UserX className="h-3.5 w-3.5" />
+                  {rejecting ? "Declining..." : "Decline Request"}
+                </Button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Photo Preview Modal */}
-      {previewPhoto && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setPreviewPhoto(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs"
-        >
+      {previewPhoto &&
+        createPortal(
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-md rounded-sm border border-white/15 bg-[var(--bg-surface)] p-4 shadow-2xl"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setPreviewPhoto(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           >
-            <div className="mb-3 flex items-center justify-between gap-4">
-              <span className="text-sm font-medium">{previewPhoto.name}</span>
-              <button
-                type="button"
-                onClick={() => setPreviewPhoto(null)}
-                className="cursor-pointer rounded-sm p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-md rounded-2xl border border-white/15 bg-[var(--bg-surface)] p-4 shadow-2xl"
+            >
+              <div className="mb-3 flex items-center justify-between gap-4">
+                <span className="text-sm font-medium">{previewPhoto.name}</span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewPhoto(null)}
+                  className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <img
+                src={previewPhoto.src}
+                alt={previewPhoto.name}
+                className="max-h-96 w-full rounded-xl object-contain"
+              />
             </div>
-            <img
-              src={previewPhoto.src}
-              alt={previewPhoto.name}
-              className="max-h-96 w-full rounded-sm object-contain"
-            />
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
