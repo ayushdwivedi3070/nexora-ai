@@ -16,6 +16,7 @@ import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { api, ApiError } from "../services/api";
 import type { PublicOrganizationOut } from "../types/platform";
+import { isNativeMobileApp } from "../utils/platform";
 import { NexoraLogoMark } from "./HomePage";
 
 type AuthMode = "login" | "employee" | "register";
@@ -74,6 +75,7 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [slowNotice, setSlowNotice] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const isApp = isNativeMobileApp();
 
   useEffect(() => {
     api.warmup();
@@ -215,15 +217,17 @@ export function LoginPage() {
         </div>
       </aside>
 
-      {/* Right Clean Auth Column (flat open surface, no nested boxes) */}
-      <main className="relative flex flex-col justify-center bg-[var(--bg-surface)] px-6 py-12 sm:px-12 lg:col-span-7">
-        <div className="absolute right-6 top-6 flex items-center gap-2">
-          <Link
-            to="/"
-            className="interactive-press rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:hidden"
-          >
-            Home
-          </Link>
+      {/* Right Clean Auth Column (Native App Hero on mobile, clean form on desktop) */}
+      <main className="safe-top safe-bottom relative flex min-h-screen flex-col justify-center bg-[var(--bg-surface)] px-6 py-10 sm:px-12 lg:col-span-7">
+        <div className="absolute right-5 top-5 flex items-center gap-2 sm:right-6 sm:top-6">
+          {!isApp && (
+            <Link
+              to="/"
+              className="interactive-press rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:hidden"
+            >
+              Home
+            </Link>
+          )}
           <button
             type="button"
             onClick={toggleTheme}
@@ -235,12 +239,20 @@ export function LoginPage() {
         </div>
 
         <div className="animate-panel-in mx-auto w-full max-w-md">
-          <div className="mb-6 flex items-center gap-2 lg:hidden">
-            <NexoraLogoMark className="h-5 w-5 text-[var(--text-primary)]" />
-            <span className="font-mono-tech text-xs font-semibold tracking-[0.18em]">NEXORA</span>
+          {/* Bold Native Mobile App Brand Hero (replaces web Home link & top bar) */}
+          <div className="mb-8 flex flex-col items-center text-center lg:hidden">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#000000] shadow-md ring-1 ring-white/10">
+              <NexoraLogoMark className="h-9 w-9 text-white" />
+            </div>
+            <div className="mt-4 text-3xl font-bold tracking-[-0.03em] text-[var(--text-primary)]">
+              NEXORA <span className="text-[var(--accent-primary)]">AI</span>
+            </div>
+            <p className="mt-1 text-xs font-medium tracking-wide text-[var(--text-muted)]">
+              Enterprise Intelligence Platform
+            </p>
           </div>
 
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+          <h1 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl lg:text-left">
             {mode === "login"
               ? "Sign in"
               : mode === "employee"

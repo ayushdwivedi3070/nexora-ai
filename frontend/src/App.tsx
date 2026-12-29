@@ -20,6 +20,7 @@ import { ReportsPage } from "./pages/ReportsPage";
 import { SimulationsPage } from "./pages/SimulationsPage";
 import { NotFoundPage, UnauthorizedPage } from "./pages/StatusPages";
 import { Skeleton } from "./components/ui/Primitives";
+import { isNativeMobileApp } from "./utils/platform";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { loading, auth } = useAuth();
@@ -56,10 +57,14 @@ function RequirePermission({
 function PublicLanding() {
   const { loading, auth } = useAuth();
   if (loading) {
-    return <div className="min-h-screen bg-[#0A0A0A]" />;
+    return <div className="min-h-screen bg-[var(--bg-app)]" />;
   }
   if (auth) {
     return <Navigate to="/overview" replace />;
+  }
+  // Native mobile app skips the marketing landing page and opens straight to Sign in
+  if (isNativeMobileApp()) {
+    return <Navigate to="/login" replace />;
   }
   return <HomePage />;
 }

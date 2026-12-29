@@ -272,30 +272,21 @@ export function AppShell() {
           collapsed ? "lg:pl-16" : "lg:pl-60"
         }`}
       >
-        {/* App Header — solid GPU-composited surface on mobile (zero blur lag) */}
-        <header className="safe-top gpu-layer sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:bg-[var(--bg-surface)]/95 lg:backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-16">
+        {/* Desktop Top Header ONLY — removed on mobile for a clean full-screen native app feel */}
+        <header className="gpu-layer sticky top-0 z-30 hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md lg:block">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-6">
             <div className="flex min-w-0 items-center gap-2.5">
-              {/* Mobile Logo Mark */}
-              <Link to="/overview" className="shrink-0 text-[var(--text-primary)] lg:hidden">
-                <NexoraLogoMark className="h-5 w-5" />
-              </Link>
               <div className="min-w-0">
-                <div className="font-mono-tech hidden items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)] lg:flex">
+                <div className="font-mono-tech flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
                   <span>NEXORA</span>
                   <span>/</span>
                   <span className="truncate text-[var(--accent-primary)]">
                     {currentNav?.label ?? "Workspace"}
                   </span>
                 </div>
-                <h1 className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)] lg:text-sm">
+                <h1 className="truncate text-sm font-semibold tracking-tight text-[var(--text-primary)]">
                   {currentNav?.label ?? "NEXORA AI"}
                 </h1>
-                {activeWorkspace && (
-                  <p className="truncate text-[10px] text-[var(--text-muted)] lg:hidden">
-                    {activeWorkspace.name}
-                  </p>
-                )}
               </div>
             </div>
 
@@ -420,10 +411,10 @@ export function AppShell() {
           </div>
         </header>
 
-        {/* Bottom padding ensures content never hides behind mobile bottom tab bar */}
+        {/* Clean top breathing room on mobile (no logo header bar) + bottom nav clearance */}
         <main
           key={location.pathname}
-          className="animate-page-enter mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-8"
+          className="animate-page-enter safe-top mx-auto w-full min-w-0 max-w-7xl flex-1 px-4 pb-24 pt-6 sm:px-6 sm:pb-24 sm:pt-7 lg:p-8 lg:pb-8"
         >
           <Outlet />
         </main>
@@ -491,11 +482,16 @@ export function AppShell() {
               }`}
             />
             <span
-              className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+              className={`relative flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
                 moreOpen || !activeInPrimary ? "bg-[var(--accent-soft)]" : "bg-transparent"
               }`}
             >
               <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={moreOpen || !activeInPrimary ? 2.2 : 1.8} />
+              {totalNotifCount > 0 && (
+                <span className="absolute right-1.5 top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white">
+                  {totalNotifCount}
+                </span>
+              )}
             </span>
             <span className="leading-none">More</span>
           </button>
@@ -577,6 +573,27 @@ export function AppShell() {
                   </option>
                 ))}
               </select>
+            </div>
+          )}
+
+          {/* Mobile Notifications Summary (replaces top-bar bell icon) */}
+          {totalNotifCount > 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs">
+              <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                <Bell className="h-3.5 w-3.5 text-amber-500" />
+                <span>
+                  {pendingReqs.length > 0
+                    ? `${pendingReqs.length} staff request${pendingReqs.length > 1 ? "s" : ""}`
+                    : `${openAlerts.length} open alert${openAlerts.length > 1 ? "s" : ""}`}
+                </span>
+              </div>
+              <Link
+                to={pendingReqs.length > 0 ? "/administration" : "/monitoring"}
+                onClick={() => setMoreOpen(false)}
+                className="font-semibold text-[var(--accent-primary)]"
+              >
+                Open →
+              </Link>
             </div>
           )}
 

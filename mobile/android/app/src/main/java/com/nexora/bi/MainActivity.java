@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity {
             WebSettings settings = webView.getSettings();
             settings.setDomStorageEnabled(true);
             settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+            settings.setUserAgentString(settings.getUserAgentString() + " NexoraMobileApp");
         }
     }
 
