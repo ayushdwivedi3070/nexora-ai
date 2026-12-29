@@ -63,10 +63,10 @@ export function AppearancePage() {
             Workspace Interface
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Appearance <span className="font-editorial font-normal italic gradient-text">studio</span>
+            Appearance
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            Configure system theme, gradients, wallpaper, and typography in one structured workspace.
+            Customize primary color, optional custom gradients, wallpaper, and typography.
           </p>
         </div>
         <Button variant="secondary" onClick={resetPrefs}>
@@ -76,19 +76,29 @@ export function AppearancePage() {
       </div>
 
       {/* Section Tabs */}
-      <div className="flex flex-wrap gap-2">
-        <Button variant={tab === "colors" ? "primary" : "secondary"} onClick={() => setTab("colors")}>
-          <Palette className="h-4 w-4" />
-          Theme &amp; Colors
-        </Button>
-        <Button variant={tab === "wallpaper" ? "primary" : "secondary"} onClick={() => setTab("wallpaper")}>
-          <ImageIcon className="h-4 w-4" />
-          Background &amp; Wallpaper
-        </Button>
-        <Button variant={tab === "layout" ? "primary" : "secondary"} onClick={() => setTab("layout")}>
-          <Sliders className="h-4 w-4" />
-          Typography &amp; Layout
-        </Button>
+      <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-0">
+        {([
+          ["colors", "Theme & Colors", Palette],
+          ["wallpaper", "Background & Wallpaper", ImageIcon],
+          ["layout", "Typography & Layout", Sliders],
+        ] as [AppearanceTab, string, React.ComponentType<{ className?: string }>][]).map(([id, label, Icon]) => {
+          const active = tab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`interactive-press -mb-px inline-flex cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-medium transition-colors ${
+                active
+                  ? "border-[var(--accent-primary)] text-[var(--text-primary)]"
+                  : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Balanced 2-Column Studio Layout */}
@@ -131,11 +141,11 @@ export function AppearancePage() {
               </Card>
 
               <Card className="p-5">
-                <h3 className="text-sm font-semibold">Accent &amp; Button Gradient</h3>
+                <h3 className="text-sm font-semibold">Primary Color</h3>
                 <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  Applies to buttons, active navigation pills, and chart series.
+                  Single consistent accent across buttons, links, active tabs, and charts. Use Custom to blend a gradient.
                 </p>
-                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   {(Object.keys(ACCENT_PRESETS) as Exclude<AccentPreset, "custom">[]).map((key) => {
                     const preset = ACCENT_PRESETS[key];
                     const active = prefs.accent === key;
@@ -144,13 +154,16 @@ export function AppearancePage() {
                         key={key}
                         type="button"
                         onClick={() => updatePrefs({ accent: key })}
-                        className={`flex items-center gap-2 rounded-sm border px-3 py-2.5 text-xs font-medium transition-all ${
+                        className={`interactive-press flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${
                           active
-                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]"
-                            : "border-[var(--border-subtle)] hover:bg-[var(--bg-surface-muted)]"
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                            : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
                         }`}
                       >
-                        <span className="h-3.5 w-3.5 shrink-0 rounded-full" style={{ backgroundImage: preset.gradient }} />
+                        <span
+                          className="h-3.5 w-3.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: prefs.theme === "dark" ? preset.primary : preset.lightPrimary }}
+                        />
                         <span className="truncate">{preset.label}</span>
                       </button>
                     );
@@ -158,10 +171,10 @@ export function AppearancePage() {
                   <button
                     type="button"
                     onClick={() => updatePrefs({ accent: "custom" })}
-                    className={`flex items-center gap-2 rounded-sm border px-3 py-2.5 text-xs font-medium transition-all ${
+                    className={`interactive-press flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors ${
                       prefs.accent === "custom"
-                        ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]"
-                        : "border-[var(--border-subtle)] hover:bg-[var(--bg-surface-muted)]"
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                        : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-muted)]"
                     }`}
                   >
                     <span
@@ -170,7 +183,7 @@ export function AppearancePage() {
                         backgroundImage: `linear-gradient(135deg, ${prefs.customAccentStart}, ${prefs.customAccentEnd})`,
                       }}
                     />
-                    <span>Custom</span>
+                    <span>Custom / Gradient</span>
                   </button>
                 </div>
                 {prefs.accent === "custom" && (
@@ -276,7 +289,7 @@ export function AppearancePage() {
                     >
                       <span
                         className="h-4 w-4 shrink-0 rounded-full border border-[var(--border-strong)]"
-                        style={{ background: prefs.theme === "dark" ? bg.darkBg : bg.lightBg }}
+                        style={{ backgroundColor: prefs.theme === "dark" ? bg.darkColor : bg.lightColor }}
                       />
                       <span className="truncate">{bg.label}</span>
                     </button>
@@ -387,7 +400,7 @@ export function AppearancePage() {
                       <img
                         src={wallpaperUrl}
                         alt="Wallpaper thumbnail"
-                        className="h-14 w-24 rounded-lg border border-[var(--border-subtle)] object-cover"
+                        className="aspect-video w-24 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
                       />
                       <label className="flex-1 space-y-1.5">
                         <span className="block text-[var(--text-secondary)]">
@@ -428,11 +441,10 @@ export function AppearancePage() {
                     onChange={(e) => updatePrefs({ font: e.target.value as FontStyle })}
                     className="w-full rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
                   >
-                    <option value="geist">Geist (Precision Default)</option>
-                    <option value="jakarta">Plus Jakarta Sans</option>
+                    <option value="geist">Geist (Default)</option>
                     <option value="inter">Inter</option>
                     <option value="system">System UI</option>
-                    <option value="mono">JetBrains Mono (Technical)</option>
+                    <option value="mono">Geist Mono</option>
                   </select>
                 </div>
                 <div>
@@ -492,8 +504,13 @@ export function AppearancePage() {
               <div className="mt-1 text-2xl font-bold tabular-nums">$10,070</div>
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--border-subtle)]">
                 <div
-                  className="h-full w-3/4 rounded-full"
-                  style={{ backgroundImage: `linear-gradient(90deg, ${accentColors.start}, ${accentColors.end})` }}
+                  className="h-full w-3/4 rounded-full bg-[var(--accent-primary)]"
+                  style={{
+                    backgroundImage:
+                      prefs.accent === "custom" && prefs.customAccentStart !== prefs.customAccentEnd
+                        ? `linear-gradient(90deg, ${accentColors.start}, ${accentColors.end})`
+                        : "none",
+                  }}
                 />
               </div>
             </div>

@@ -100,7 +100,7 @@ export function AnalyticsPage() {
             Governed Telemetry
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Unified <span className="font-editorial font-normal italic gradient-text">analytics</span>
+            Analytics
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Dataset: <strong className="text-[var(--text-primary)]">{dash.dataset_name}</strong> ({dash.record_count} matching records)

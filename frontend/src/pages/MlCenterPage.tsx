@@ -444,7 +444,7 @@ export function MlCenterPage() {
             Predictive Engine
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            AI &amp; ML <span className="font-editorial font-normal italic gradient-text">intelligence</span>
+            AI &amp; ML
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Each section includes its own live dashboard, model trainer, backtest results, and quick estimate calculator.

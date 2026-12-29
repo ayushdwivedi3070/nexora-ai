@@ -1,30 +1,28 @@
 @import "tailwindcss";
 
 /*
- * NEXORA Precision Design System
- * Synthesized from:
- *  - Light Origins: warm-stone canvas, matte-obsidian telemetry panels, CAD corner crosshairs, Geist + Geist Mono
- *  - Pouya Portfolio: frosted floating dock, dual light/dark parity, subtle diagonal particle depth, 1px bento tiles
- *  - FMI Industries: deep aerospace horizon glow, split high-trust hero, diamond-bullet spec accordion, dark footer
+ * NEXORA Design System
+ * Clean enterprise standard: single solid primary color by default (customizable in Appearance),
+ * consistent spacing, restrained hairline dividers, single Lucide icon family, crisp feedback states.
  */
 
 :root {
-  --bg-app: #ecebe8;
+  --bg-app: #f6f7f9;
   --bg-surface: #ffffff;
-  --bg-surface-muted: #f4f3f0;
-  --bg-sidebar: #141517;
-  --bg-sidebar-hover: #222326;
-  --text-primary: #141618;
-  --text-secondary: #4e5358;
-  --text-muted: #70757c;
-  --border-subtle: rgba(20, 22, 24, 0.11);
-  --border-strong: rgba(20, 22, 24, 0.22);
-  --accent-primary: #e0462a;
-  --accent-primary-hover: #c93b20;
+  --bg-surface-muted: #eef0f4;
+  --bg-sidebar: #111318;
+  --bg-sidebar-hover: #1d2028;
+  --text-primary: #111318;
+  --text-secondary: #4a5160;
+  --text-muted: #6c7484;
+  --border-subtle: rgba(17, 19, 24, 0.1);
+  --border-strong: rgba(17, 19, 24, 0.2);
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(224, 70, 42, 0.1);
-  --accent-gradient: linear-gradient(135deg, #e0462a 0%, #d97724 100%);
-  --ui-radius: 0.625rem;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-gradient: none;
+  --ui-radius: 0.5rem;
   --ui-font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --status-success: #059669;
   --status-warning: #d97706;
@@ -32,21 +30,21 @@
 }
 
 .dark {
-  --bg-app: #0c0d0f;
-  --bg-surface: #141518;
-  --bg-surface-muted: #1b1c20;
-  --bg-sidebar: #0e0f11;
-  --bg-sidebar-hover: #1b1c20;
-  --text-primary: #f4f4f2;
-  --text-secondary: #9fa3aa;
-  --text-muted: #6e737b;
+  --bg-app: #0c0d10;
+  --bg-surface: #13151a;
+  --bg-surface-muted: #1b1e25;
+  --bg-sidebar: #0e1014;
+  --bg-sidebar-hover: #191c23;
+  --text-primary: #f2f3f5;
+  --text-secondary: #a1a8b5;
+  --text-muted: #707887;
   --border-subtle: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.18);
-  --accent-primary: #f05537;
-  --accent-primary-hover: #ff6b4d;
+  --accent-primary: #3b82f6;
+  --accent-primary-hover: #2563eb;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(240, 85, 55, 0.13);
-  --accent-gradient: linear-gradient(135deg, #f05537 0%, #e59a24 100%);
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-gradient: none;
   --status-success: #10b981;
   --status-warning: #f59e0b;
   --status-danger: #f87171;
@@ -118,7 +116,7 @@ body::-webkit-scrollbar,
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -129,7 +127,7 @@ body::-webkit-scrollbar,
 @keyframes panelFadeIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -137,29 +135,16 @@ body::-webkit-scrollbar,
   }
 }
 
-@keyframes orbitSlow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .animate-page-enter {
-  animation: fadeSlideUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-card-enter {
-  animation: fadeSlideUp 340ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-panel-in {
-  animation: panelFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-orbit-slow {
-  animation: orbitSlow 64s linear infinite;
+  animation: panelFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .font-display {
@@ -168,86 +153,46 @@ body::-webkit-scrollbar,
 
 .font-editorial {
   font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 .font-mono-tech {
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Light Origins precision dot-matrix background for dark telemetry panels */
+/* Solid accent highlight (kept class name for backward compatibility, no gradient) */
+.gradient-text {
+  color: var(--accent-primary);
+}
+
+/* Subtle architectural dot grid for dark surfaces */
 .bg-dot-matrix {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-.bg-dot-matrix-light {
-  background-image: radial-gradient(rgba(20, 22, 24, 0.12) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* Standard interactive press feedback helper */
+.interactive-press {
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
-/* FMI Industries atmospheric aerospace horizon gradient */
-.bg-horizon-hero {
-  background-color: #0b0c0e;
-  background-image:
-    radial-gradient(ellipse 75% 55% at 78% 108%, rgba(224, 70, 42, 0.34) 0%, rgba(217, 119, 36, 0.12) 38%, transparent 68%),
-    radial-gradient(ellipse 65% 50% at 15% -10%, rgba(54, 81, 105, 0.42) 0%, transparent 65%),
-    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(229, 154, 36, 0.12) 0%, transparent 60%);
-}
-
-.bg-horizon-prefooter {
-  background-color: #0d0e11;
-  background-image:
-    radial-gradient(ellipse 80% 70% at 25% 110%, rgba(54, 81, 105, 0.52) 0%, transparent 65%),
-    radial-gradient(ellipse 60% 60% at 85% 95%, rgba(216, 129, 79, 0.28) 0%, transparent 62%);
+.interactive-press:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .reveal-section {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(14px);
   transition:
-    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reveal-section.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-.gradient-text {
-  background-image: linear-gradient(110deg, #f05537 0%, #e59a24 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-:root:not(.dark) .gradient-text {
-  background-image: linear-gradient(110deg, #d83d20 0%, #c86d16 100%);
-}
-
-/* CAD corner crosshairs inspired by Light Origins */
-.cad-crosshair {
-  position: relative;
-}
-
-.cad-crosshair::before,
-.cad-crosshair::after {
-  content: "+";
-  position: absolute;
-  font-family: "Geist Mono", monospace;
-  font-size: 11px;
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.32);
-  pointer-events: none;
-}
-
-.cad-crosshair::before {
-  top: 10px;
-  left: 12px;
-}
-
-.cad-crosshair::after {
-  bottom: 10px;
-  right: 12px;
 }

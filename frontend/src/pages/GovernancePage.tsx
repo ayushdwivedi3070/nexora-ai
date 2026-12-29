@@ -53,7 +53,7 @@ export function GovernancePage() {
           Data Trust
         </p>
         <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-          Governance &amp; <span className="font-editorial font-normal italic gradient-text">lineage</span>
+          Governance
         </h2>
         <p className="mt-0.5 text-xs text-[var(--text-muted)]">
           Dataset catalog, certification status, business glossary, and dataset-level pipeline lineage.

@@ -162,7 +162,7 @@ export function AppShell() {
                 src={auth.user.avatar_data}
                 alt={auth.user.full_name}
                 title={`${auth.user.full_name} (${auth.role})`}
-                className="h-7 w-7 rounded-lg border border-white/15 object-cover"
+                className="aspect-square h-7 w-7 rounded-lg border border-white/15 object-cover"
               />
             ) : (
               <span
@@ -179,7 +179,7 @@ export function AppShell() {
               <img
                 src={auth.user.avatar_data}
                 alt={auth.user.full_name}
-                className="h-7 w-7 shrink-0 rounded-lg border border-white/15 object-cover"
+                className="aspect-square h-7 w-7 shrink-0 rounded-lg border border-white/15 object-cover"
               />
             ) : (
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/10 text-xs font-semibold text-[var(--accent-primary)]">
@@ -323,11 +323,11 @@ export function AppShell() {
                             className="flex items-center gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 text-xs"
                           >
                             {r.avatar_data ? (
-                              <img
-                                src={r.avatar_data}
-                                alt={r.full_name}
-                                className="h-7 w-7 shrink-0 rounded-md object-cover"
-                              />
+                                <img
+                                  src={r.avatar_data}
+                                  alt={r.full_name}
+                                  className="aspect-square h-7 w-7 shrink-0 rounded-lg object-cover"
+                                />
                             ) : (
                               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-amber-500/20 text-[11px] font-semibold text-amber-500">
                                 {r.full_name.charAt(0).toUpperCase()}
@@ -385,7 +385,7 @@ export function AppShell() {
           </div>
         </header>
 
-        <main key={location.pathname} className="animate-page-enter mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 sm:p-6">
+        <main key={location.pathname} className="animate-page-enter mx-auto w-full min-w-0 max-w-7xl flex-1 p-5 sm:p-8">
           <Outlet />
         </main>
       </div>

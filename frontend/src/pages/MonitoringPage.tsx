@@ -78,7 +78,7 @@ export function MonitoringPage() {
             Operational Health
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Monitoring &amp; <span className="font-editorial font-normal italic gradient-text">alerts</span>
+            Monitoring
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             {overview?.notification_channel}

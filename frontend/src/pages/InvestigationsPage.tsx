@@ -155,7 +155,7 @@ export function InvestigationsPage() {
             Diagnostic Analysis
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Root-cause <span className="font-editorial font-normal italic gradient-text">investigations</span>
+            Investigations
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Compare two time periods in plain English to see what changed and which channels, regions, or categories drove it.

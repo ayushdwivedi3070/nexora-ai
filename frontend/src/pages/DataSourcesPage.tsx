@@ -235,7 +235,7 @@ export function DataSourcesPage() {
             Data Connectors
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Data <span className="font-editorial font-normal italic gradient-text">sources</span>
+            Data Sources
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Connect business files, databases, and APIs for{" "}
@@ -427,7 +427,7 @@ export function DataSourcesPage() {
           {addMode === "postgresql" && (
             <form onSubmit={handleCreateConnector} className="grid gap-4 sm:grid-cols-2">
               <Input label="Connection Name" required value={connName} onChange={(e) => setConnName(e.target.value)} />
-              <Input label="Host" required placeholder="db.example.com" value={pgHost} onChange={(e) => setPgHost(e.target.value)} />
+              <Input label="Host" required placeholder="db.deccanmart.in" value={pgHost} onChange={(e) => setPgHost(e.target.value)} />
               <Input label="Port" type="number" required value={pgPort} onChange={(e) => setPgPort(e.target.value)} />
               <Input label="Database" required value={pgDb} onChange={(e) => setPgDb(e.target.value)} />
               <Input label="Read-Only Username" required value={pgUser} onChange={(e) => setPgUser(e.target.value)} />
@@ -441,7 +441,7 @@ export function DataSourcesPage() {
           {addMode === "rest_api" && (
             <form onSubmit={handleCreateConnector} className="grid gap-4 sm:grid-cols-2">
               <Input label="Connector Name" required value={connName} onChange={(e) => setConnName(e.target.value)} />
-              <Input label="Public Base URL (HTTPS)" required placeholder="https://api.example.com/v1/orders" value={restUrl} onChange={(e) => setRestUrl(e.target.value)} />
+              <Input label="Public Base URL (HTTPS)" required placeholder="https://api.deccanmart.in/v1/orders" value={restUrl} onChange={(e) => setRestUrl(e.target.value)} />
               <Input label="Bearer Token (Optional)" type="password" value={restToken} onChange={(e) => setRestToken(e.target.value)} />
               <div className="sm:col-span-2">
                 <Button type="submit">Save REST Connector</Button>

@@ -256,7 +256,7 @@ export function DataEngineeringPage() {
             Pipeline Studio
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Data <span className="font-editorial font-normal italic gradient-text">engineering</span>
+            Data Engineering
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Profile Bronze datasets, enforce quality rules, map canonical schemas, and run Bronze → Silver/Gold pipelines.

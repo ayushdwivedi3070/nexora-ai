@@ -157,7 +157,7 @@ export function CopilotPage() {
             Read-Only Intelligence
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            AI <span className="font-editorial font-normal italic gradient-text">copilot</span>
+            AI Copilot
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             {status?.note ?? "Grounded in governed semantic metrics and validated read-only SQL."}

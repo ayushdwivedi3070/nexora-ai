@@ -49,7 +49,7 @@ export function ReportsPage() {
           Deliverables
         </p>
         <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-          Reports &amp; <span className="font-editorial font-normal italic gradient-text">exports</span>
+          Reports
         </h2>
         <p className="mt-0.5 text-xs text-[var(--text-muted)]">
           Generate and download permission-scoped workspace reports with freshness metadata.

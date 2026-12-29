@@ -145,7 +145,7 @@ export function OverviewPage() {
             {activeWorkspace?.industry ?? "Enterprise"} Telemetry
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Executive <span className="font-editorial font-normal italic gradient-text">overview</span>
+            Overview
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             {activeWorkspace?.name} · {auth?.organization.name}
@@ -204,21 +204,19 @@ export function OverviewPage() {
         />
       ) : (
         <>
-          {/* Meridian Rounded Bento KPI Grid (Zero Clipping) */}
-          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Flat Hairline KPI Grid (Consistent Padding, Zero Box Soup) */}
+          <div className="grid gap-px overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:grid-cols-2 lg:grid-cols-4">
             {dash.kpis.slice(0, 8).map((kpi, idx) => {
               const Icon = getKpiIcon(kpi.metric_key);
               return (
-                <Card
+                <div
                   key={kpi.metric_key}
-                  style={{ animationDelay: `${idx * 35}ms` }}
-                  className="animate-card-enter min-w-0 p-5"
+                  style={{ animationDelay: `${idx * 30}ms` }}
+                  className="animate-card-enter min-w-0 bg-[var(--bg-surface)] p-5 transition-colors hover:bg-[var(--bg-surface-muted)]/60"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-tech flex min-w-0 items-center gap-2 truncate text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--accent-soft)]">
-                        <Icon className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                      </span>
+                    <span className="font-mono-tech flex min-w-0 items-center gap-2 truncate text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
                       <span className="truncate">{kpi.name}</span>
                     </span>
                     <span className="shrink-0" title={`${kpi.formula} — ${kpi.description}`}>
@@ -226,11 +224,11 @@ export function OverviewPage() {
                     </span>
                   </div>
 
-                  <div className="mt-4 truncate text-2xl font-semibold leading-none tracking-tight text-[var(--text-primary)]">
+                  <div className="mt-3 truncate text-2xl font-semibold leading-none tracking-tight text-[var(--text-primary)]">
                     <AnimatedMetricValue metric={kpi} currency={currency} />
                   </div>
 
-                  <div className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                  <div className="mt-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
                     {kpi.status === "unavailable" ? (
                       <span className="text-amber-500">
                         Missing: {kpi.missing_dependencies.join(", ")}
@@ -239,7 +237,7 @@ export function OverviewPage() {
                       <span className="line-clamp-2">{kpi.description}</span>
                     )}
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>
@@ -282,8 +280,8 @@ export function OverviewPage() {
                           <CartesianGrid strokeDasharray="2 4" stroke="var(--border-subtle)" />
                           <defs>
                             <linearGradient id="nexoraAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor={accentColors.start} stopOpacity={0.32} />
-                              <stop offset="95%" stopColor={accentColors.start} stopOpacity={0.01} />
+                              <stop offset="5%" stopColor={accentColors.start} stopOpacity={0.16} />
+                              <stop offset="95%" stopColor={accentColors.start} stopOpacity={0.02} />
                             </linearGradient>
                           </defs>
                           <XAxis dataKey="date" tick={{ fontSize: 10, fill: "var(--text-muted)" }} />

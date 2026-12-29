@@ -215,7 +215,7 @@ export function AdministrationPage() {
             Platform Security
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Organization &amp; <span className="font-editorial font-normal italic gradient-text">access</span>
+            Organization
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Approve employee requests, manage workspaces, RBAC roles, and review audit logs for{" "}
@@ -300,11 +300,11 @@ export function AdministrationPage() {
                         <img
                           src={req.avatar_data}
                           alt={req.full_name}
-                          className="h-12 w-12 rounded-sm border border-[var(--border-strong)] object-cover"
+                          className="aspect-square h-12 w-12 rounded-lg border border-[var(--border-strong)] object-cover"
                         />
                       </button>
                     ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-sm font-medium text-[var(--accent-primary)]">
+                      <div className="flex aspect-square h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] text-sm font-medium text-[var(--accent-primary)]">
                         {req.full_name.charAt(0).toUpperCase()}
                       </div>
                     )}
@@ -431,7 +431,7 @@ export function AdministrationPage() {
               label="Workspace Name"
               name="wsName"
               required
-              placeholder="EMEA Retail"
+              placeholder="South India Retail"
               value={wsName}
               onChange={(e) => setWsName(e.target.value)}
             />
@@ -480,11 +480,11 @@ export function AdministrationPage() {
                           <img
                             src={m.avatar_data}
                             alt={m.full_name}
-                            className="h-7 w-7 rounded-sm border border-[var(--border-subtle)] object-cover"
+                            className="aspect-square h-7 w-7 rounded-lg border border-[var(--border-subtle)] object-cover"
                           />
                         </button>
                       ) : (
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-[var(--bg-surface-muted)] text-xs font-medium text-[var(--accent-primary)]">
+                        <span className="flex aspect-square h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-surface-muted)] text-xs font-medium text-[var(--accent-primary)]">
                           {m.full_name.charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -601,7 +601,7 @@ export function AdministrationPage() {
                     <img
                       src={memberToRemove.avatar_data}
                       alt={memberToRemove.full_name}
-                      className="h-12 w-12 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
+                      className="aspect-square h-12 w-12 shrink-0 rounded-lg border border-[var(--border-subtle)] object-cover"
                     />
                   ) : (
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-primary)]">
@@ -692,7 +692,7 @@ export function AdministrationPage() {
               <div className="p-6">
                 <Input
                   label="Reason (Optional)"
-                  placeholder="e.g. Not found in company employee directory"
+                  placeholder="e.g. Verified employee not found in HR directory"
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                 />
@@ -738,7 +738,7 @@ export function AdministrationPage() {
               <img
                 src={previewPhoto.src}
                 alt={previewPhoto.name}
-                className="max-h-96 w-full rounded-xl object-contain"
+                className="aspect-square max-h-96 w-full rounded-lg object-cover"
               />
             </div>
           </div>,

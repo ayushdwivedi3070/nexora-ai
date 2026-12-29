@@ -120,7 +120,7 @@ export function SimulationsPage() {
             What-If Modeling
           </p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-            Scenario <span className="font-editorial font-normal italic gradient-text">simulator</span>
+            Simulations
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
             Test price, volume, discount, and cost changes safely without altering your real business data.

@@ -74,7 +74,7 @@ export function RecommendationsPage() {
           Decision Queue
         </p>
         <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-          Recommendations &amp; <span className="font-editorial font-normal italic gradient-text">actions</span>
+          Recommendations
         </h2>
         <p className="mt-0.5 text-xs text-[var(--text-muted)]">
           Convert evidence-backed insights into trackable actions with human approval controls.
