@@ -172,8 +172,8 @@ export function LoginPage() {
 
   return (
     <div className="font-display grid min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] lg:grid-cols-12">
-      {/* Left Solid Matte Dark Authority Panel */}
-      <aside className="bg-dot-matrix hidden flex-col justify-between border-r border-white/10 bg-[#0e1014] p-10 text-white lg:col-span-5 lg:flex xl:p-14">
+      {/* Left Pure Black Authority Panel (HelloBonsai contrast) */}
+      <aside className="bg-dot-matrix hidden flex-col justify-between border-r border-white/15 bg-[#000000] p-10 text-white lg:col-span-5 lg:flex xl:p-14">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 text-white">
             <NexoraLogoMark className="h-5 w-5" />
@@ -189,12 +189,12 @@ export function LoginPage() {
         </div>
 
         <div className="my-auto max-w-md py-12">
-          <div className="font-mono-tech inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--accent-primary)]">
+          <div className="font-mono-tech inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#22ad01]">
             <Lock className="h-3.5 w-3.5" />
             <span>Tenant-Isolated Access</span>
           </div>
           <h2 className="mt-4 text-4xl font-semibold leading-[1.1] tracking-[-0.03em] text-white">
-            Governed data. <span className="text-[var(--accent-primary)]">Auditable</span> access.
+            Governed data. <span className="text-[#22ad01]">Auditable</span> access.
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-white/65">
             Sign in to connected datasets, cleaning pipelines, live KPIs, 5 ML dashboards, and read-only Copilot.

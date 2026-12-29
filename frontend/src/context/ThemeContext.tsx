@@ -2,17 +2,17 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 
 export type ThemeMode = "light" | "dark";
 export type AccentPreset =
+  | "bonsai"
+  | "black"
   | "blue"
   | "indigo"
-  | "emerald"
   | "teal"
   | "vermilion"
-  | "slate"
   | "violet"
   | "amber"
   | "custom";
-export type SystemBgPreset = "default" | "slate" | "stone" | "custom" | "wallpaper";
-export type SidebarStyle = "carbon" | "inknavy" | "obsidian" | "charcoal" | "ocean" | "custom";
+export type SystemBgPreset = "default" | "stone" | "slate" | "custom" | "wallpaper";
+export type SidebarStyle = "black" | "carbon" | "inknavy" | "charcoal" | "forest" | "custom";
 export type RadiusStyle = "sharp" | "rounded" | "pill";
 export type DensityStyle = "compact" | "comfortable" | "spacious";
 export type FontStyle = "geist" | "inter" | "system" | "mono";
@@ -38,14 +38,32 @@ export const ACCENT_PRESETS: Record<
   Exclude<AccentPreset, "custom">,
   { label: string; primary: string; end: string; hover: string; soft: string; lightPrimary: string; lightHover: string }
 > = {
+  bonsai: {
+    label: "Bonsai Green (Default)",
+    primary: "#22ad01",
+    end: "#22ad01",
+    hover: "#2bc906",
+    soft: "rgba(34, 173, 1, 0.14)",
+    lightPrimary: "#1a8501",
+    lightHover: "#156e01",
+  },
+  black: {
+    label: "Monochrome Ink",
+    primary: "#ffffff",
+    end: "#ffffff",
+    hover: "#e5e5e5",
+    soft: "rgba(255, 255, 255, 0.12)",
+    lightPrimary: "#000000",
+    lightHover: "#222222",
+  },
   blue: {
-    label: "Classic Blue (Default)",
+    label: "Classic Blue",
     primary: "#3b82f6",
     end: "#3b82f6",
     hover: "#2563eb",
     soft: "rgba(59, 130, 246, 0.14)",
-    lightPrimary: "#2563eb",
-    lightHover: "#1d4ed8",
+    lightPrimary: "#0c3cae",
+    lightHover: "#092f8a",
   },
   indigo: {
     label: "Indigo",
@@ -53,17 +71,8 @@ export const ACCENT_PRESETS: Record<
     end: "#6366f1",
     hover: "#4f46e5",
     soft: "rgba(99, 102, 241, 0.14)",
-    lightPrimary: "#4f46e5",
-    lightHover: "#4338ca",
-  },
-  emerald: {
-    label: "Emerald",
-    primary: "#10b981",
-    end: "#10b981",
-    hover: "#059669",
-    soft: "rgba(16, 185, 129, 0.14)",
-    lightPrimary: "#059669",
-    lightHover: "#047857",
+    lightPrimary: "#392bd5",
+    lightHover: "#2f22b3",
   },
   teal: {
     label: "Teal",
@@ -75,22 +84,13 @@ export const ACCENT_PRESETS: Record<
     lightHover: "#0f766e",
   },
   vermilion: {
-    label: "Vermilion",
-    primary: "#f05537",
-    end: "#f05537",
-    hover: "#e0462a",
-    soft: "rgba(240, 85, 55, 0.14)",
-    lightPrimary: "#d94126",
-    lightHover: "#bd361e",
-  },
-  slate: {
-    label: "Slate",
-    primary: "#94a3b8",
-    end: "#94a3b8",
-    hover: "#cbd5e1",
-    soft: "rgba(148, 163, 184, 0.16)",
-    lightPrimary: "#334155",
-    lightHover: "#1e293b",
+    label: "Bonsai Coral",
+    primary: "#ff5043",
+    end: "#ff5043",
+    hover: "#e63f32",
+    soft: "rgba(255, 80, 67, 0.14)",
+    lightPrimary: "#d93629",
+    lightHover: "#b82c21",
   },
   violet: {
     label: "Violet",
@@ -102,13 +102,13 @@ export const ACCENT_PRESETS: Record<
     lightHover: "#6d28d9",
   },
   amber: {
-    label: "Amber",
-    primary: "#f59e0b",
-    end: "#f59e0b",
-    hover: "#d97706",
-    soft: "rgba(245, 158, 11, 0.14)",
-    lightPrimary: "#d97706",
-    lightHover: "#b45309",
+    label: "Bonsai Amber",
+    primary: "#ff8308",
+    end: "#ff8308",
+    hover: "#e07100",
+    soft: "rgba(255, 131, 8, 0.14)",
+    lightPrimary: "#c26100",
+    lightHover: "#a35100",
   },
 };
 
@@ -117,19 +117,19 @@ export const SYSTEM_BG_PRESETS: Record<
   { label: string; lightColor: string; darkColor: string }
 > = {
   default: {
-    label: "Clean Neutral",
-    lightColor: "#f6f7f9",
-    darkColor: "#0c0d10",
-  },
-  slate: {
-    label: "Cool Slate",
-    lightColor: "#eef2f6",
-    darkColor: "#0b1016",
+    label: "Alabaster (Default)",
+    lightColor: "#f6f4f1",
+    darkColor: "#0a0a0a",
   },
   stone: {
     label: "Warm Stone",
-    lightColor: "#f3f1ed",
-    darkColor: "#11100e",
+    lightColor: "#e8e6e3",
+    darkColor: "#141412",
+  },
+  slate: {
+    label: "Crisp White / Ink",
+    lightColor: "#ffffff",
+    darkColor: "#000000",
   },
 };
 
@@ -137,31 +137,31 @@ export const SIDEBAR_PRESETS: Record<
   Exclude<SidebarStyle, "custom">,
   { label: string; bg: string; hover: string }
 > = {
-  carbon: { label: "Carbon (Default)", bg: "#0e1014", hover: "#191c23" },
-  inknavy: { label: "Ink Navy", bg: "#0b121b", hover: "#152130" },
-  obsidian: { label: "Obsidian", bg: "#0a0a0c", hover: "#17171b" },
-  charcoal: { label: "Charcoal", bg: "#17181c", hover: "#24262c" },
-  ocean: { label: "Deep Teal", bg: "#0a2024", hover: "#123238" },
+  black: { label: "Pure Black (Default)", bg: "#000000", hover: "#171717" },
+  carbon: { label: "Carbon", bg: "#0e1014", hover: "#191c23" },
+  inknavy: { label: "Zoom Navy", bg: "#030e39", hover: "#0a1c5c" },
+  charcoal: { label: "Warm Charcoal", bg: "#1a1917", hover: "#292723" },
+  forest: { label: "Deep Bonsai", bg: "#091706", hover: "#12290c" },
 };
 
 const DEFAULT_PREFS: UiPreferences = {
-  theme: "dark",
-  accent: "blue",
-  customAccentStart: "#2563eb",
-  customAccentEnd: "#2563eb",
+  theme: "light",
+  accent: "bonsai",
+  customAccentStart: "#22ad01",
+  customAccentEnd: "#22ad01",
   systemBg: "default",
-  customBgColor: "#0c0d10",
-  customSurfaceColor: "#13151a",
+  customBgColor: "#f6f4f1",
+  customSurfaceColor: "#ffffff",
   wallpaperOverlay: 0.78,
-  sidebarStyle: "carbon",
-  customSidebarColor: "#0e1014",
+  sidebarStyle: "black",
+  customSidebarColor: "#000000",
   radius: "rounded",
   density: "comfortable",
   font: "geist",
   animations: true,
 };
 
-const STORAGE_KEY = "nexora_ui_preferences_v5";
+const STORAGE_KEY = "nexora_ui_preferences_v6";
 const WALLPAPER_KEY = "nexora_wallpaper_data_url";
 
 interface ThemeContextValue {
@@ -185,7 +185,7 @@ function getContrastForeground(hex: string): string {
   const b = parseInt(clean.slice(4, 6), 16) / 255;
   const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
   const lum = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-  return lum > 0.45 ? "#111318" : "#ffffff";
+  return lum > 0.29 ? "#000000" : "#ffffff";
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
@@ -231,19 +231,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
     if (prefs.accent === "custom") {
       root.style.setProperty("--accent-primary", prefs.customAccentStart);
+      root.style.setProperty("--accent-brand", prefs.customAccentStart);
       root.style.setProperty("--accent-primary-hover", prefs.customAccentEnd);
       root.style.setProperty("--accent-fg", getContrastForeground(prefs.customAccentStart));
-      root.style.setProperty("--accent-soft", `${prefs.customAccentStart}22`);
+      root.style.setProperty("--accent-soft", `${prefs.customAccentStart}20`);
       const sameColor = prefs.customAccentStart.toLowerCase() === prefs.customAccentEnd.toLowerCase();
       root.style.setProperty(
         "--accent-gradient",
         sameColor ? "none" : `linear-gradient(135deg, ${prefs.customAccentStart}, ${prefs.customAccentEnd})`
       );
     } else {
-      const accent = ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.blue;
+      const accent = ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai;
       const primary = isDark ? accent.primary : accent.lightPrimary;
       const hover = isDark ? accent.hover : accent.lightHover;
       root.style.setProperty("--accent-primary", primary);
+      root.style.setProperty("--accent-brand", accent.primary);
       root.style.setProperty("--accent-primary-hover", hover);
       root.style.setProperty("--accent-fg", getContrastForeground(primary));
       root.style.setProperty("--accent-soft", accent.soft);
@@ -258,8 +260,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.removeProperty("--bg-app");
       root.style.removeProperty("--bg-surface");
       const scrim = isDark
-        ? `rgba(12, 13, 16, ${prefs.wallpaperOverlay})`
-        : `rgba(246, 247, 249, ${prefs.wallpaperOverlay})`;
+        ? `rgba(10, 10, 10, ${prefs.wallpaperOverlay})`
+        : `rgba(246, 244, 241, ${prefs.wallpaperOverlay})`;
       root.style.setProperty(
         "--bg-app-image",
         `linear-gradient(${scrim}, ${scrim}), url("${wallpaperUrl}")`
@@ -276,7 +278,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.style.setProperty("--bg-sidebar", prefs.customSidebarColor);
       root.style.setProperty("--bg-sidebar-hover", "rgba(255,255,255,0.08)");
     } else {
-      const sb = SIDEBAR_PRESETS[prefs.sidebarStyle] ?? SIDEBAR_PRESETS.carbon;
+      const sb = SIDEBAR_PRESETS[prefs.sidebarStyle] ?? SIDEBAR_PRESETS.black;
       root.style.setProperty("--bg-sidebar", sb.bg);
       root.style.setProperty("--bg-sidebar-hover", sb.hover);
     }
@@ -316,11 +318,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       ? { start: prefs.customAccentStart, end: prefs.customAccentEnd }
       : {
           start: isDark
-            ? (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.blue).primary
-            : (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.blue).lightPrimary,
+            ? (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).primary
+            : (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).lightPrimary,
           end: isDark
-            ? (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.blue).end
-            : (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.blue).lightPrimary,
+            ? (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).end
+            : (ACCENT_PRESETS[prefs.accent] ?? ACCENT_PRESETS.bonsai).lightPrimary,
         };
 
   return (
