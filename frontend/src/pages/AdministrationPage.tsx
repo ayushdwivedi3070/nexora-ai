@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, UserCheck, UserX, X } from "lucide-react";
+import { Check, Trash2, UserCheck, UserX, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { api, ApiError } from "../services/api";
 import type { AccessRequestOut, AuditLogOut, MemberOut } from "../types/platform";
@@ -97,6 +97,24 @@ export function AdministrationPage() {
       setReqMsg({
         tone: "danger",
         text: err instanceof ApiError ? err.message : "Failed to process access request",
+      });
+    }
+  };
+
+  const handleRemoveMember = async (m: MemberOut) => {
+    const ok = window.confirm(
+      `Remove ${m.full_name} (${m.email}) from ${auth?.organization.name ?? "this organization"}? Their access and profile data will be removed immediately.`
+    );
+    if (!ok) return;
+    setReqMsg(null);
+    try {
+      await api.removeMember(m.user_id);
+      setReqMsg({ tone: "success", text: `${m.full_name} has been removed and can no longer sign in.` });
+      await loadData();
+    } catch (err) {
+      setReqMsg({
+        tone: "danger",
+        text: err instanceof ApiError ? err.message : "Failed to remove member",
       });
     }
   };
@@ -402,6 +420,7 @@ export function AdministrationPage() {
                 <th className="px-5 py-2.5 font-medium">Role &amp; Access Scope</th>
                 <th className="px-5 py-2.5 font-medium">Joined</th>
                 <th className="px-5 py-2.5 font-medium">Status</th>
+                <th className="px-5 py-2.5 text-right font-medium">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -445,6 +464,16 @@ export function AdministrationPage() {
                     <Badge tone={m.is_active ? "success" : "danger"}>
                       {m.is_active ? "Active" : "Disabled"}
                     </Badge>
+                  </td>
+                  <td className="px-5 py-3 text-right">
+                    {m.role !== "Owner" && m.user_id !== auth?.user.id ? (
+                      <Button variant="danger" onClick={() => void handleRemoveMember(m)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </Button>
+                    ) : (
+                      <span className="font-mono-tech text-[10px] text-[var(--text-muted)]">Protected</span>
+                    )}
                   </td>
                 </tr>
               ))}

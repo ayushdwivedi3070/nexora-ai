@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import CurrentAuth, require_permission
 from app.core.security import hash_password
 from app.db.session import get_db
-from app.models.platform import AccessRequest, AuditLog, OrganizationMembership, User
+from app.models.platform import AccessRequest, AuditLog, OrganizationMembership, User, UserSession
 from app.schemas.platform import (
     AccessRequestDecision,
     AccessRequestOut,
@@ -84,10 +84,71 @@ def invite_user(
         user_id=user.id,
         email=user.email,
         full_name=user.full_name,
+        avatar_data=user.avatar_data,
         role=membership.role,
         is_active=user.is_active,
         joined_at=membership.created_at,
     )
+
+
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_org_member(
+    user_id: str,
+    auth: CurrentAuth = Depends(require_permission("admin:manage")),
+    db: Session = Depends(get_db),
+) -> None:
+    if user_id == auth.user.id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot remove your own account.",
+        )
+
+    membership = (
+        db.query(OrganizationMembership)
+        .filter(
+            OrganizationMembership.organization_id == auth.organization.id,
+            OrganizationMembership.user_id == user_id,
+        )
+        .first()
+    )
+    if not membership:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
+    if membership.role == "Owner":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Organization Owner cannot be removed.",
+        )
+
+    user = db.query(User).filter(User.id == user_id).first()
+    target_email = user.email if user else None
+
+    # Revoke active sessions immediately so removed user loses access at once
+    db.query(UserSession).filter(UserSession.user_id == user_id).delete(synchronize_session=False)
+    db.delete(membership)
+
+    if target_email:
+        db.query(AccessRequest).filter(
+            AccessRequest.organization_id == auth.organization.id,
+            AccessRequest.email == target_email,
+        ).delete(synchronize_session=False)
+
+    db.flush()
+    remaining_memberships = (
+        db.query(OrganizationMembership).filter(OrganizationMembership.user_id == user_id).count()
+    )
+    if user and remaining_memberships == 0:
+        db.delete(user)
+
+    record_audit_event(
+        db,
+        organization_id=auth.organization.id,
+        user_id=auth.user.id,
+        action="admin.member_removed",
+        resource_type="user",
+        resource_id=user_id,
+        details={"email": target_email, "removed_role": membership.role},
+    )
+    db.commit()
 
 
 @router.get("/audit-logs", response_model=list[AuditLogOut])

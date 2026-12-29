@@ -218,6 +218,9 @@ export const api = {
 
   listMembers: () => request<MemberOut[]>("/admin/users"),
 
+  removeMember: (userId: string) =>
+    request<void>(`/admin/users/${encodeURIComponent(userId)}`, { method: "DELETE" }),
+
   inviteMember: (payload: {
     email: string;
     full_name: string;
