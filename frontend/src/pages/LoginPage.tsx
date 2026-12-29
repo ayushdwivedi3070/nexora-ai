@@ -72,11 +72,21 @@ export function LoginPage() {
   const [requestSuccess, setRequestSuccess] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
+  const [slowNotice, setSlowNotice] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     api.warmup();
   }, []);
+
+  useEffect(() => {
+    if (!submitting) {
+      setSlowNotice(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlowNotice(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [submitting]);
 
   useEffect(() => {
     if (mode !== "employee") return;
@@ -475,6 +485,12 @@ export function LoginPage() {
                     </div>
                   </div>
                 </>
+              )}
+
+              {slowNotice && submitting && (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-600 dark:text-amber-300">
+                  Server is waking up or restarting (Render free tier can take 50–60s). Please wait a moment…
+                </div>
               )}
 
               {error && (

@@ -109,10 +109,33 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       headers.set("Authorization", `Bearer ${token}`);
     }
 
-    const res = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      headers,
-    });
+    const controller = new AbortController();
+    const timeoutMs = path.startsWith("/auth/") ? 70_000 : 60_000;
+    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+
+    let res: Response;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        headers,
+        signal: init.signal ?? controller.signal,
+      });
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        throw new ApiError(
+          504,
+          "SERVER_TIMEOUT",
+          "Server did not respond in time. Please check if the backend service is running or restarting, then try again."
+        );
+      }
+      throw new ApiError(
+        0,
+        "NETWORK_ERROR",
+        "Unable to reach the authentication server. The backend may be restarting or temporarily unavailable."
+      );
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
 
     if (res.status === 204) {
       if (method !== "GET") clearReadCache();
