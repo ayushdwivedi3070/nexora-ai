@@ -564,7 +564,7 @@ export function AdministrationPage() {
             role="dialog"
             aria-modal="true"
             onClick={() => !removing && setMemberToRemove(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 lg:backdrop-blur-sm"
           >
             <div
               onClick={(e) => e.stopPropagation()}
@@ -666,7 +666,7 @@ export function AdministrationPage() {
             role="dialog"
             aria-modal="true"
             onClick={() => !rejecting && setReqToReject(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 lg:backdrop-blur-sm"
           >
             <div
               onClick={(e) => e.stopPropagation()}
@@ -719,7 +719,7 @@ export function AdministrationPage() {
             role="dialog"
             aria-modal="true"
             onClick={() => setPreviewPhoto(null)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 lg:backdrop-blur-sm"
           >
             <div
               onClick={(e) => e.stopPropagation()}

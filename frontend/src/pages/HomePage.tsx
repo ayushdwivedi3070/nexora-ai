@@ -242,7 +242,7 @@ export function HomePage() {
       </div>
 
       {/* Clean Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-md">
+      <header className="gpu-layer sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:bg-[var(--bg-surface)]/95 lg:backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
           <Link to="/" className="flex items-center gap-2.5 text-[var(--text-primary)]">
             <NexoraLogoMark className="h-5 w-5" />

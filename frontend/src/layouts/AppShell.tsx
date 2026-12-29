@@ -275,8 +275,8 @@ export function AppShell() {
           collapsed ? "lg:pl-16" : "lg:pl-60"
         }`}
       >
-        {/* App Header (compact native bar on mobile, full breadcrumb bar on desktop) */}
-        <header className="safe-top sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/92 backdrop-blur-xl">
+        {/* App Header — solid GPU-composited surface on mobile (zero blur lag) */}
+        <header className="safe-top gpu-layer sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:bg-[var(--bg-surface)]/95 lg:backdrop-blur-md">
           <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:h-16">
             <div className="flex min-w-0 items-center gap-2.5">
               {/* Mobile Logo Mark */}
@@ -432,10 +432,10 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Native Mobile Bottom Navigation Bar */}
+      {/* Native Mobile Bottom Navigation Bar — crisp solid surface for 60fps Android WebView */}
       <nav
         aria-label="Mobile navigation"
-        className="safe-bottom fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-xl lg:hidden"
+        className="safe-bottom gpu-layer fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_-4px_16px_rgba(0,0,0,0.06)] lg:hidden"
       >
         <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch px-1">
           {mobilePrimaryTabs.map((item) => {
@@ -514,7 +514,7 @@ export function AppShell() {
           aria-label="All app sections"
         >
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/55"
             onClick={() => setMoreOpen(false)}
             aria-hidden="true"
           />

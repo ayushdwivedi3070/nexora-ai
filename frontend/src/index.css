@@ -58,7 +58,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 body {
@@ -70,6 +70,13 @@ body {
   color: var(--text-primary);
   font-family: var(--ui-font, "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1023px) {
+  body {
+    background-attachment: scroll;
+  }
 }
 
 /* Keep browser-autofilled inputs matching active light/dark surfaces */
@@ -108,9 +115,14 @@ select:-webkit-autofill {
 html,
 body,
 * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   -webkit-tap-highlight-color: transparent;
+}
+
+.gpu-layer {
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 button,
@@ -145,15 +157,25 @@ a,
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 *::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+@keyframes fadeInFast {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -164,7 +186,7 @@ body::-webkit-scrollbar,
 @keyframes panelFadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -173,15 +195,15 @@ body::-webkit-scrollbar,
 }
 
 .animate-page-enter {
-  animation: fadeSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInFast 140ms ease-out both;
 }
 
 .animate-card-enter {
-  animation: fadeSlideUp 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInFast 180ms ease-out both;
 }
 
 .animate-panel-in {
-  animation: panelFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: panelFadeIn 160ms ease-out both;
 }
 
 .font-display {
