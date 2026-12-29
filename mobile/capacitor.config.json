@@ -1,0 +1,22 @@
+{
+  "appId": "com.nexora.bi",
+  "appName": "NEXORA AI",
+  "webDir": "www",
+  "backgroundColor": "#0a0a0a",
+  "server": {
+    "url": "https://nexora-bi.vercel.app",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "nexora-bi.vercel.app",
+      "frontend-tawny-eight-24.vercel.app",
+      "nexora-ai-t2j5.onrender.com"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#0a0a0a",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
