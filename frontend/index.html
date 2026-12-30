@@ -8,15 +8,97 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>NEXORA AI — Enterprise Intelligence &amp; Decision Platform</title>
+    <link rel="preconnect" href="https://nexora-ai-t2j5.onrender.com" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <style>
+      .nx-boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        background: #f6f4f1;
+        color: #000000;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        .nx-boot {
+          background: #0a0a0a;
+          color: #ffffff;
+        }
+      }
+      .nx-boot-badge {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: #000000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      }
+      .nx-boot-name {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+      }
+      .nx-boot-bar {
+        width: 88px;
+        height: 2px;
+        border-radius: 99px;
+        background: rgba(128, 128, 128, 0.2);
+        overflow: hidden;
+      }
+      .nx-boot-bar::after {
+        content: "";
+        display: block;
+        height: 100%;
+        width: 40%;
+        background: #22ad01;
+        animation: nxSlide 0.9s ease-in-out infinite;
+      }
+      @keyframes nxSlide {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(260%); }
+      }
+    </style>
   </head>
   <body class="antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <div class="nx-boot" aria-label="Loading NEXORA AI">
+        <div class="nx-boot-badge">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="#ffffff" stroke-width="1.5" opacity="0.9" />
+            <path d="M7.5 16.5V7.5L16.5 16.5V7.5" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="16.5" cy="7.5" r="2" fill="#22ad01" />
+          </svg>
+        </div>
+        <div class="nx-boot-name">NEXORA <span style="color:#22ad01">AI</span></div>
+        <div class="nx-boot-bar"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>

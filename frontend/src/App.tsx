@@ -4,12 +4,14 @@ import { useAuth } from "./context/AuthContext";
 import { AppShell } from "./layouts/AppShell";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
-import { OverviewPage } from "./pages/OverviewPage";
 import { NotFoundPage, UnauthorizedPage } from "./pages/StatusPages";
 import { Skeleton } from "./components/ui/Primitives";
 import { isNativeMobileApp } from "./utils/platform";
 
-// Code-split heavier routes so initial app launch stays ultra-fast
+// Code-split all authenticated routes (keeps 446 kB Recharts off initial / and /login load!)
+const OverviewPage = lazy(() =>
+  import("./pages/OverviewPage").then((m) => ({ default: m.OverviewPage }))
+);
 const AdministrationPage = lazy(() =>
   import("./pages/AdministrationPage").then((m) => ({ default: m.AdministrationPage }))
 );

@@ -77,22 +77,32 @@ export function AppShell() {
   }, [moreOpen]);
 
   useEffect(() => {
-    if (!activeWorkspace || !hasPermission("monitoring:read")) {
-      setAlerts([]);
-    } else {
-      void api
-        .listAlerts(activeWorkspace.id)
-        .then(setAlerts)
-        .catch(() => setAlerts([]));
+    const fetchBadges = () => {
+      if (!activeWorkspace || !hasPermission("monitoring:read")) {
+        setAlerts([]);
+      } else {
+        void api
+          .listAlerts(activeWorkspace.id)
+          .then(setAlerts)
+          .catch(() => setAlerts([]));
+      }
+      if (hasPermission("admin:manage")) {
+        void api
+          .listAccessRequests()
+          .then((rows) => setPendingReqs(rows.filter((r) => r.status === "pending")))
+          .catch(() => setPendingReqs([]));
+      } else {
+        setPendingReqs([]);
+      }
+    };
+
+    if (notifOpen) {
+      fetchBadges();
+      return;
     }
-    if (hasPermission("admin:manage")) {
-      void api
-        .listAccessRequests()
-        .then((rows) => setPendingReqs(rows.filter((r) => r.status === "pending")))
-        .catch(() => setPendingReqs([]));
-    } else {
-      setPendingReqs([]);
-    }
+    // Stagger non-critical badge checks so primary page data loads first
+    const timer = window.setTimeout(fetchBadges, 600);
+    return () => window.clearTimeout(timer);
   }, [activeWorkspace, hasPermission, notifOpen]);
 
   const openAlerts = alerts.filter((a) => a.status === "open");
